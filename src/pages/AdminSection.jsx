@@ -8,7 +8,22 @@ import { money, adminStatusLabel } from "../lib/utils";
 import DispatchCenterModal from "../components/DispatchCenterModal";
 import { getPaymentConfig, savePaymentConfig } from "../lib/paymentEngine";
 
+function generateTempPassword() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+  let password = '';
+  for (let i = 0; i < 16; i++) {
+    password += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return password;
+}
+
 function AdminLogin({ onSubmit, error, backendReady, onBack }) {
+  const [tempPassword] = useState(() => {
+    if (!backendReady) {
+      return generateTempPassword();
+    }
+    return null;
+  });
   return (
     <div className="admin-login-wrap">
       <form className="admin-login-card" onSubmit={onSubmit}>
@@ -27,7 +42,10 @@ function AdminLogin({ onSubmit, error, backendReady, onBack }) {
           <input type="email" name="email" defaultValue="admin@anukool.in" autoComplete="username" required/>
         </label>
         <label className="form-field">Password
-          <input type="password" name="password" defaultValue="admin123" autoComplete="current-password" required/>
+          <input type="password" name="password" autoComplete="current-password" required placeholder={backendReady ? 'Enter your admin password' : tempPassword || 'Random temp password (auto-generated)'}/>
+          {!backendReady && tempPassword && (
+            <small style={{ color: '#2E3A8A', fontSize: 10, marginTop: 4, display: 'block' }}>Preview mode: temp password is {tempPassword}</small>
+          )}
         </label>
         {error && <p className="checkout-error" role="alert">{error}</p>}
         <button type="submit" className="button dark-button">

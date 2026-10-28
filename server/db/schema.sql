@@ -24,10 +24,25 @@ CREATE TABLE IF NOT EXISTS products (
   color TEXT NOT NULL DEFAULT '#f7d9d4',
   tag TEXT NOT NULL DEFAULT 'New',
   active BOOLEAN NOT NULL DEFAULT TRUE,
+  gtin13 CHAR(13),
+  sku TEXT,
+  dimensions TEXT,
+  skill_rating INTEGER CHECK (skill_rating >= 1 AND skill_rating <= 5),
+  images TEXT[],
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS products_active_idx ON products(active, category);
+
+-- Migration: Add new columns to existing products table
+ALTER TABLE products ADD COLUMN IF NOT EXISTS gtin13 CHAR(13);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS sku TEXT;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS dimensions TEXT;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS skill_rating INTEGER CHECK (skill_rating >= 1 AND skill_rating <= 5);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS images TEXT[];
+
+CREATE INDEX IF NOT EXISTS products_gtin13_idx ON products(gtin13);
+CREATE INDEX IF NOT EXISTS products_sku_idx ON products(sku);
 
 CREATE TABLE IF NOT EXISTS orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -50,6 +65,8 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 CREATE INDEX IF NOT EXISTS orders_created_idx ON orders(created_at DESC);
 CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status);
+CREATE INDEX IF NOT EXISTS idx_orders_razorpay_order_id ON orders(razorpay_order_id);
+CREATE INDEX IF NOT EXISTS idx_orders_razorpay_payment_id ON orders(razorpay_payment_id);
 
 CREATE TABLE IF NOT EXISTS order_items (
   id BIGSERIAL PRIMARY KEY,
