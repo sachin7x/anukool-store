@@ -3,7 +3,7 @@
 > **"Crafted for Connection"** — Authentic Rajasthani block-printed DIY craft kits, multi-currency commerce, and deterministic AI agent tool interfaces by **V K Enterprises, Jaipur**.
 
 [![RLVR Verification](https://img.shields.io/badge/RLVR%20Gate-R%20%3D%20%2B1.000-emerald?style=flat-square)](./tests/)
-[![Automated Tests](https://img.shields.io/badge/Tests-19%2F19%20Passing-blue?style=flat-square)](./tests/)
+[![Automated Tests](https://img.shields.io/badge/Tests-36%2F36%20Passing-blue?style=flat-square)](./tests/)
 [![Commercetools Standard](https://img.shields.io/badge/Agentic%20Commerce-Commercetools%20Compliant-indigo?style=flat-square)](./public/.well-known/ai-commerce.json)
 [![Edge Network](https://img.shields.io/badge/Cloudflare%20Edge-Verified%20Live-orange?style=flat-square)](https://supporters-photographic-utility-tomato.trycloudflare.com)
 [![WCAG](https://img.shields.io/badge/Accessibility-WCAG%20AA-success?style=flat-square)](./src/App.jsx)
@@ -186,6 +186,21 @@ Active Live Demo: **[https://supporters-photographic-utility-tomato.trycloudflar
 - **RLVR Verification Gate:** Every code change and feature rollout must satisfy deterministic verification tests returning exit code `0` ($R = +1.000$) before deployment.
 - **Replay Attack Defense:** Agentic order creation enforces single-use, cryptographically verified payment tokens registered in an ephemeral replay-prevention memory store.
 - **Credential Hygiene:** No secrets, `.env` files, or private keys are exposed to client bundles.
+- **Cookie-Based Auth:** Backend uses `express-session` with `connect-pg-simple` PostgreSQL-backed session store. Cookies are `HttpOnly`, `Secure` (production), and `SameSite=Lax`.
+
+---
+
+## ☁️ Cloud Deployment (TechS 2026)
+
+| Layer | Technology | Provider |
+| :--- | :--- | :--- |
+| **Frontend** | React 18 + Vite 6 | **Vercel Edge** (global CDN, preview deploys) |
+| **Backend** | Express 4 + Node.js | **Render.com** ($7/mo, PostgreSQL-backed) |
+| **Database** | PostgreSQL 17 | **Supabase** (serverless, Edge-ready) |
+| **Authentication** | express-session + connect-pg-simple | **Cookie-based** (HttpOnly, SameSite=Lax) |
+| **Edge Functions** | AI agents, webhooks | **Vercel Functions** or **Cloudflare Workers** |
+| **AI Models** | Qwen, GPT-OSS, Minimax | **QwenCloud** via FCP proxy (`:8082`) |
+| **Monitoring** | Structured logging + metrics | **Vercel Analytics** + Sentry |
 
 ---
 

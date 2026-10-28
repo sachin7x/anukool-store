@@ -262,4 +262,5 @@ Every agent SHOULD log session activity:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.1 | 2026-10-29 | Added Spree-style dashboard enhancements: Orders by Status breakdown, Revenue Trend SVG line chart. AdminSection.jsx + styles.css updated. |
 | 1.0 | 2026-10-24 | Initial agent orchestration protocol |
