@@ -64,7 +64,7 @@ async function testAdminFlow() {
     await send('Page.enable');
 
     // Wait for login form to load
-    await new Promise(r => setTimeout(r, 1500));
+    await new Promise(r => setTimeout(r, 2000));
 
     // Fill in login form with admin credentials
     console.log('Filling admin login form...');
@@ -80,25 +80,41 @@ async function testAdminFlow() {
           passwordInput.value = 'admin12345678901';
           emailInput.dispatchEvent(new Event('input', { bubbles: true }));
           passwordInput.dispatchEvent(new Event('input', { bubbles: true }));
-          return { success: true };
+          return { success: true, emailValue: emailInput.value, pwdLen: passwordInput.value.length };
         })()
       `,
       returnByValue: true
     });
     console.log('Login form filled:', fillResult?.result?.value);
 
-    // Submit login form
+    // Check backendReady state by looking at the password placeholder
+    const backendCheck = await send('Runtime.evaluate', {
+      expression: `
+        (() => {
+          const pwd = document.querySelector('input[name=\"password\"]');
+          const placeholder = pwd?.getAttribute('placeholder') || '';
+          const errorEl = document.querySelector('.admin-login-error');
+          return { placeholder: placeholder.slice(0, 40), hasErrorDiv: !!errorEl, errorText: errorEl ? errorEl.textContent.trim().slice(0, 100) : '' };
+        })()
+      `,
+      returnByValue: true
+    });
+    console.log('Backend ready check:', backendCheck?.result?.value);
+
+    // Submit login form - try multiple approaches to trigger React onSubmit
     console.log('Submitting admin login form...');
     const submitResult = await send('Runtime.evaluate', {
       expression: `
         (() => {
           const form = document.querySelector('form.admin-login-card');
           if (!form) return { success: false, reason: 'form_not_found' };
-          const btn = form.querySelector('button[type="submit"]') || form.querySelector('button.dark-button');
-          if (!btn) return { success: false, reason: 'btn_not_found' };
-          // Trigger native form submit to run the React handler
-          form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-          return { success: true };
+          // Approach 1: dispatch native submit event (React intercepts this)
+          const evt = new Event('submit', { bubbles: true, cancelable: true });
+          const prevented = !form.dispatchEvent(evt);
+          // Approach 2: also try clicking the submit button
+          const btn = form.querySelector('button[type="submit"]');
+          if (btn) btn.click();
+          return { success: true, prevented };
         })()
       `,
       returnByValue: true
@@ -106,8 +122,8 @@ async function testAdminFlow() {
 
     console.log('Login form submitted:', submitResult?.result?.value);
 
-    // Wait for AdminDashboard to render
-    await new Promise(r => setTimeout(r, 1500));
+    // Wait for login API call to complete and dashboard to render
+    await new Promise(r => setTimeout(r, 5000));
 
     // Check if admin dashboard is rendered
     const dashboardCheck = await send('Runtime.evaluate', {
@@ -119,10 +135,14 @@ async function testAdminFlow() {
             label: el.querySelector('.stat-label')?.textContent.trim(),
             value: el.querySelector('.stat-value')?.textContent.trim()
           }));
+          const errorEl = document.querySelector('.admin-login-error');
+          const loginCard = document.querySelector('.admin-login-card');
           return {
             hasLayout: !!layout,
             navItems,
-            stats
+            stats,
+            loginCardStillVisible: !!loginCard,
+            errorText: errorEl ? errorEl.textContent.trim().slice(0, 200) : ''
           };
         })()
       `,
@@ -130,6 +150,21 @@ async function testAdminFlow() {
     });
 
     console.log('Dashboard render check:', JSON.stringify(dashboardCheck?.result?.value, null, 2));
+
+    // Check console messages for API errors
+    const consoleCheck = await send('Runtime.evaluate', {
+      expression: `
+        (() => {
+          // Get any error messages that might be in console
+          const logs = [];
+          const originalError = console.error;
+          console.error = (...args) => { logs.push(args.join(' ')); originalError.apply(console, args); };
+          return { logs };
+        })()
+      `,
+      returnByValue: true
+    });
+    console.log('Console check:', consoleCheck?.result?.value);
 
     // Click 'Products' tab
     console.log('Switching to Products tab...');
