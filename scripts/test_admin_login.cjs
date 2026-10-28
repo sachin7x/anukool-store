@@ -66,6 +66,27 @@ async function testAdminFlow() {
     // Wait for login form to load
     await new Promise(r => setTimeout(r, 1500));
 
+    // Fill in login form with admin credentials
+    console.log('Filling admin login form...');
+    const fillResult = await send('Runtime.evaluate', {
+      expression: `
+        (() => {
+          const form = document.querySelector('form.admin-login-card');
+          if (!form) return { success: false, reason: 'form_not_found' };
+          const emailInput = form.querySelector('input[name="email"]');
+          const passwordInput = form.querySelector('input[name="password"]');
+          if (!emailInput || !passwordInput) return { success: false, reason: 'inputs_not_found' };
+          emailInput.value = 'admin@anukool.in';
+          passwordInput.value = 'admin12345678901';
+          emailInput.dispatchEvent(new Event('input', { bubbles: true }));
+          passwordInput.dispatchEvent(new Event('input', { bubbles: true }));
+          return { success: true };
+        })()
+      `,
+      returnByValue: true
+    });
+    console.log('Login form filled:', fillResult?.result?.value);
+
     // Submit login form
     console.log('Submitting admin login form...');
     const submitResult = await send('Runtime.evaluate', {
@@ -75,7 +96,8 @@ async function testAdminFlow() {
           if (!form) return { success: false, reason: 'form_not_found' };
           const btn = form.querySelector('button[type="submit"]') || form.querySelector('button.dark-button');
           if (!btn) return { success: false, reason: 'btn_not_found' };
-          btn.click();
+          // Trigger native form submit to run the React handler
+          form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
           return { success: true };
         })()
       `,
