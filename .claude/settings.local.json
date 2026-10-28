@@ -1,0 +1,7 @@
+{
+  "enabledMcpjsonServers": [
+    "code-review-graph",
+    "arxiv-search",
+    "reddit-mcp-buddy"
+  ]
+}

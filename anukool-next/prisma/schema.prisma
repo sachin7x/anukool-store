@@ -1,0 +1,162 @@
+// Anukool — Prisma schema (Next.js 15 + TypeScript migration)
+// Mirrors the existing server/db/schema.sql contract (price_paise, order statuses,
+// admin roles) while adopting Prisma-native relations.
+//
+// VERIFIED_OFFLINE (2026-10-26): authored without a running Prisma/Postgres;
+// will be re-verified against `npx prisma migrate dev` once DATABASE_URL is set.
+
+generator client {
+  provider = "prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Catalog
+// ---------------------------------------------------------------------------
+
+model Product {
+  id            String    @id @default(cuid())
+  name          String
+  slug          String    @unique
+  category      String
+  description   String
+  price         Decimal   @db.Decimal(10, 2)
+  mrp           Decimal   @db.Decimal(10, 2)
+  rating        Float     @default(4.8)
+  reviewsCount  Int       @default(0)
+  emoji         String   @default("🎨")
+  color         String   @default("#f7d9d4")
+  tag           String   @default("New")
+  stock         Int       @default(0)
+  images        String[]
+  video         String?
+  components    String?
+  materials     String?
+  dimensions    String?
+  customization String?
+  craftTime     String?
+  difficulty    String?
+  active        Boolean   @default(true)
+
+  // Stock audit trail (inventory management per MIGRATION_PLAN.md)
+  stockMovements StockMovement[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, category])
+  @@index([category])
+  @@map("products")
+}
+
+model StockMovement {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  delta     Int                 // signed: +restock, -sale
+  reason    String              // "sale" | "restock" | "refund" | "adjustment"
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([productId, createdAt])
+  @@map("stock_movements")
+}
+
+// ---------------------------------------------------------------------------
+// Identity & auth
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  passwordHash  String?              // bcrypt; null for OAuth users
+  role          String    @default("customer") // "customer" | "admin" | "owner"
+  active        Boolean   @default(true)
+  phone         String?
+  orders        Order[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------------
+// Commerce
+// ---------------------------------------------------------------------------
+
+enum OrderStatus {
+  awaiting_payment
+  paid
+  processing
+  shipped
+  completed
+  cancelled
+  payment_failed
+  refunded
+}
+
+enum PaymentStatus {
+  created
+  authorized
+  captured
+  failed
+  refunded
+}
+
+model Order {
+  id               String       @id @default(cuid())
+  orderNumber      String       @unique
+  userId           String?
+  status           OrderStatus  @default(awaiting_payment)
+  paymentStatus    PaymentStatus @default(created)
+  customerName     String
+  customerEmail    String
+  customerPhone    String
+  shippingAddress  Json
+  subtotal         Decimal      @db.Decimal(12, 2)
+  shipping         Decimal      @db.Decimal(12, 2) @default(0)
+  total            Decimal      @db.Decimal(12, 2)
+  currency         String       @default("INR")
+  razorpayOrderId  String?      @unique
+  razorpayPaymentId String?     @unique
+  items            OrderItem[]
+  user             User?        @relation(fields: [userId], references: [id])
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  productId   String?
+  productName String
+  unitPrice   Decimal  @db.Decimal(10, 2)
+  quantity    Int      @check(quantity > 0)
+  lineTotal   Decimal  @db.Decimal(12, 2)
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product? @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// ---------------------------------------------------------------------------
+// Webhook idempotency (mirrors razorpay_webhook_events)
+// ---------------------------------------------------------------------------
+
+model RazorpayWebhookEvent {
+  id         String   @id
+  eventType  String
+  receivedAt DateTime @default(now())
+
+  @@map("razorpay_webhook_events")
+}

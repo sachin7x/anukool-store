@@ -1,0 +1,35 @@
+# Production Environment Configuration Example
+# After purchasing domains, update these values accordingly
+
+# BACKEND CONFIGURATION (server/.env)
+NODE_ENV=production
+PORT=4000
+DATABASE_URL=postgresql://makegood:your-secure-password@your-db-host:5432/makegood
+SESSION_SECRET=your-long-random-secret-at-least-32-characters-here
+
+# CRITICAL: Update FRONTEND_ORIGIN to your purchased domain
+# Examples:
+FRONTEND_ORIGIN=https://www.anukool.com
+# OR if using root domain:
+# FRONTEND_ORIGIN=https://anukool.com
+# OR for India-specific:
+# FRONTEND_ORIGIN=https://www.anukool.in
+
+# Razorpay LIVE keys (replace test keys after testing)
+RAZORPAY_KEY_ID=rzp_live_your_actual_key_id
+RAZORPAY_KEY_SECRET=your_actual_key_secret
+RAZORPAY_WEBHOOK_SECRET=your_webhook_secret
+
+# Used by frontend checkout to open Razorpay Checkout.js
+VITE_RAZORPAY_KEY_ID=rzp_live_your_actual_key_id
+
+# OPTIONAL: If serving API from subdomain
+# VITE_API_URL=https://api.anukool.com
+
+# FRONTEND CONFIGURATION (would be in .env.proxy or similar for Vite)
+# VITE_API_URL=https://api.anukool.com
+# VITE_APP_NAME=Anukool
+# VITE_APP_DESCRIPTION=Jaipur Artisanal Craft Kits & Agentic Commerce Platform
+
+# NOTE: Never commit actual secrets to git!
+# Copy this to .env (not .env.example) and add .env to .gitignore

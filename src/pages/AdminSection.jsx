@@ -171,6 +171,109 @@ function AdminDashboard({
                 <StatCard icon={Users} label="Unique Buyers" value={new Set(orders.map(o => o.customerEmail || o.email || o.id)).size} note="Across India" tint="lilac"/>
               </div>
 
+              {/* Orders by Status — Spree-style breakdown */}
+              <div className="admin-panel" style={{ marginTop: 16 }}>
+                <div className="panel-heading">
+                  <div>
+                    <h2>Orders by Status</h2>
+                    <p>Current pipeline snapshot</p>
+                  </div>
+                </div>
+                <div className="status-breakdown">
+                  {[
+                    { key: 'awaiting_payment', label: 'Awaiting Payment', color: '#f59e0b' },
+                    { key: 'paid', label: 'Paid', color: '#22c55e' },
+                    { key: 'processing', label: 'Processing', color: '#3b82f6' },
+                    { key: 'shipped', label: 'Shipped', color: '#8b5cf6' },
+                    { key: 'completed', label: 'Completed', color: '#10b981' },
+                    { key: 'cancelled', label: 'Cancelled', color: '#ef4444' },
+                    { key: 'refunded', label: 'Refunded', color: '#6b7280' },
+                  ].map(s => {
+                    const count = orders.filter(o => (o.status || 'paid') === s.key).length;
+                    return (
+                      <div key={s.key} className="status-chip" style={{ borderLeftColor: s.color }}>
+                        <span className="status-chip-label">{s.label}</span>
+                        <span className="status-chip-count">{count}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Revenue Trend — simple inline SVG line chart */}
+              <div className="admin-panel" style={{ marginTop: 16 }}>
+                <div className="panel-heading">
+                  <div>
+                    <h2>Revenue Trend (Last 30 Days)</h2>
+                    <p>₹ INR — captured payments only</p>
+                  </div>
+                </div>
+                <div className="revenue-chart">
+                  {(() => {
+                    // Generate 30-day revenue from orders (group by day)
+                    const daily = {};
+                    const now = Date.now();
+                    const dayMs = 24 * 60 * 60 * 1000;
+                    for (let i = 29; i >= 0; i--) {
+                      const d = new Date(now - i * dayMs);
+                      const key = d.toISOString().split('T')[0];
+                      daily[key] = 0;
+                    }
+                    orders.forEach(o => {
+                      if (o.payment_status === 'captured' && o.createdAt) {
+                        const d = new Date(o.createdAt);
+                        const key = d.toISOString().split('T')[0];
+                        if (daily.hasOwnProperty(key)) daily[key] += Number(o.total) || 0;
+                      }
+                    });
+                    const points = Object.entries(daily).map(([date, val]) => ({ date, val }));
+                    const maxVal = Math.max(1, ...points.map(p => p.val));
+                    const width = 560;
+                    const height = 140;
+                    const padding = { top: 16, right: 8, bottom: 24, left: 48 };
+                    const chartW = width - padding.left - padding.right;
+                    const chartH = height - padding.top - padding.bottom;
+                    const xStep = chartW / 29;
+                    const path = points.map((p, i) => {
+                      const x = padding.left + i * xStep;
+                      const y = padding.top + chartH - (p.val / maxVal) * chartH;
+                      return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
+                    }).join(' ');
+                    const yTicks = [0, maxVal * 0.5, maxVal];
+                    return (
+                      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ background: '#FAF8F3', borderRadius: 8 }}>
+                        {/* Y axis */}
+                        <g stroke="#E8E1D7" strokeWidth="0.5">
+                          {yTicks.map((v, idx) => {
+                            const y = padding.top + chartH - (v / maxVal) * chartH;
+                            return <line key={idx} x1={padding.left} y1={y} x2={width - padding.right} y2={y} />;
+                          })}
+                        </g>
+                        {/* X axis */}
+                        <line x1={padding.left} y1={height - padding.bottom} x2={width - padding.right} y2={height - padding.bottom} stroke="#C75B39" strokeWidth="1.5"/>
+                        {/* Path */}
+                        <path d={path} fill="none" stroke="#2E3A8A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                        {/* Points */}
+                        <g fill="#2E3A8A">
+                          {points.map((p, i) => (
+                            <circle key={i} cx={padding.left + i * xStep} cy={padding.top + chartH - (p.val / maxVal) * chartH} r={3} />
+                          ))}
+                        </g>
+                        {/* Y labels */}
+                        {yTicks.map((v, idx) => (
+                          <text key={idx} x={padding.left - 8} y={padding.top + chartH - (v / maxVal) * chartH + 4} fontSize="10" fill="#666" textAnchor="end" fontFamily="system-ui">{v > 0 ? money(v) : '₹0'}</text>
+                        ))}
+                        {/* X labels - show every 5th day */}
+                        {points.filter((_, i) => i % 5 === 0).map((p, i) => {
+                          const x = padding.left + (i * 5) * xStep;
+                          return <text key={p.date} x={x} y={height - padding.bottom + 16} fontSize="9" fill="#999" textAnchor="middle" fontFamily="system-ui">{p.date.slice(5)}</text>;
+                        })}
+                      </svg>
+                    );
+                  })()}
+                </div>
+              </div>
+
               <div className="admin-panels">
                 <section className="admin-panel">
                   <div className="panel-heading">
