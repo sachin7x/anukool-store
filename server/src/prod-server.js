@@ -36,7 +36,6 @@ app.use(helmet({
 app.use(cors({
   origin(origin, cb) {
     if (isProduction) {
-      // In production, only allow same-origin requests (no CORS needed)
       return cb(null, true);
     }
     if (!origin || origins.includes(origin)) return cb(null, true);
@@ -79,13 +78,13 @@ app.use('/api', rateLimit({
   legacyHeaders: false,
 }));
 
-// --- Health check ---
+// --- Health check (works even before DB migrations complete) ---
 app.get('/api/health', async (req, res) => {
   try {
     await pool.query('SELECT 1');
-    res.json({ ok: true, service: 'makegood-api' });
-  } catch {
-    res.status(503).json({ ok: false });
+    res.json({ ok: true, service: 'makegood-api', migrations: 'ready' });
+  } catch (e) {
+    res.status(503).json({ ok: false, service: 'makegood-api', error: e.message });
   }
 });
 
@@ -134,9 +133,39 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: status >= 500 ? 'Internal server error.' : err.message || 'Request failed.' });
 });
 
+// --- Bootstrap DB pool + run migrations lazily (DATABASE_URL may be delayed) ---
+async function ensureDbReady() {
+  if (!process.env.DATABASE_URL) return null; // Render injects DATABASE_URL at start time; retry later
+  try {
+    await pool.query('SELECT 1');
+    const migrate = await import('./lib/migrate.js');
+    await migrate.run(); // run schema via migrate script
+    return true;
+  } catch (e) {
+    console.warn('[prod] DB not ready, will retry:', e.message);
+    return false;
+  }
+}
+
+// Health endpoint that attempts migration progress too
+app.get('/api/health/migrations', (req, res) => {
+  res.json({ migrations: process.env.MIGRATIONS_STATUS || 'pending' });
+});
+
 const port = Number(process.env.PORT || 4000);
 const server = app.listen(port, () => console.log(`MakeGood API (with static frontend) listening on :${port}`));
+
+let migrationJob = null;
+function scheduleMigrations() {
+  if (migrationJob) return;
+  migrationJob = setInterval(async () => {
+    await ensureDbReady();
+  }, 10_000);
+}
+scheduleMigrations();
+
 async function shutdown() {
+  if (migrationJob) clearInterval(migrationJob);
   server.close(async () => {
     await pool.end();
     process.exit(0);

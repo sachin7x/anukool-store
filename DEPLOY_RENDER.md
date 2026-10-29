@@ -37,7 +37,7 @@ e` service:
 | `RAZORPAY_WEBHOOK_SECRET` | Your Razorpay webhook secret |
 | `VITE_RAZORPAY_KEY_ID` | Same as `RAZORPAY_KEY_ID` |
 | `FRONTEND_ORIGIN` | `https://anukool-store.onrender.com` |
-| `NODE_ENV` | `production` |
+| `NODE_ENV` | `production` (set at runtime in Dashboard after first deploy) |
 
 ---
 
@@ -46,8 +46,7 @@ e` service:
 Click **Deploy**. Render will:
 1. Install frontend + backend dependencies
 2. Run `npm run build` (Vite builds React to `dist/`)
-3. Run `cd server && npm install && npm run db:migrate` (creates tables)
-4. Start `node src/prod-server.js`
+3. Start the service: migrations run lazily at startup (DATABASE_URL is injected by Render), then `node src/prod-server.js` serves both frontend + API on same origin
 
 Build takes ~2-3 minutes.
 
