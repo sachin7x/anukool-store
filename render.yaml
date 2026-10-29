@@ -10,6 +10,7 @@ services:
   - type: web
     name: anukool-store
     runtime: node
+    autoDeploy: true
     rootDir: .
     # Build the frontend + install backend deps (migrations run at runtime when DATABASE_URL is available)
     buildCommand: |
@@ -18,7 +19,7 @@ services:
       cd server && npm install --include=dev
     # Run DB migrations at runtime (DATABASE_URL injected then), then serve frontend + API on same origin
     startCommand: "cd server && npm run db:migrate && node src/prod-server.js"
-    plan: starter
+    plan: free
     envVars:
       # Auto-injected by Render Postgres (see databases section below)
       - key: DATABASE_URL
@@ -47,4 +48,4 @@ databases:
   - name: anukool-pg
     databaseName: makegood
     user: makegood
-    plan: standard-0
+    plan: free
