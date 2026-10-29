@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch src/index.js",
-    "start": "node src/index.js",
+    "start": "node src/prod-server.js",
     "db:migrate": "node src/lib/migrate.js",
     "db:seed-admin": "node src/lib/seed-admin.js",
     "db:seed-products": "node src/lib/seed-products.js",
