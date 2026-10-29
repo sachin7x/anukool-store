@@ -11,13 +11,13 @@ services:
     name: anukool-store
     runtime: node
     rootDir: .
-    # Build the frontend, install backend deps, run DB migrations
+    # Build the frontend + install backend deps (migrations run at runtime when DATABASE_URL is available)
     buildCommand: |
-      npm install
+      npm install --include=dev
       npm run build
-      cd server && npm install && npm run db:migrate
-    # Serve frontend + API from a single process (single origin)
-    startCommand: "cd server && node src/prod-server.js"
+      cd server && npm install --include=dev
+    # Run DB migrations at runtime (DATABASE_URL injected then), then serve frontend + API on same origin
+    startCommand: "cd server && npm run db:migrate && node src/prod-server.js"
     plan: starter
     envVars:
       # Auto-injected by Render Postgres (see databases section below)
@@ -40,8 +40,8 @@ services:
         value: https://anukool-store.onrender.com
       - key: VITE_RAZORPAY_KEY_ID
         sync: false
-      - key: NODE_ENV
-        value: production
+      # NODE_ENV=production is intentionally NOT set here (it skips devDeps during build).
+      # Set it at runtime via Render Dashboard → Environment → Variables after first deploy.
 
 databases:
   - name: anukool-pg
