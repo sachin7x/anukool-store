@@ -46,6 +46,20 @@ test('2. llms.txt Discovery Standard Compliance', () => {
   assert.ok(content.includes('ANK-BP-001'));
   assert.ok(content.includes('ANK-FD-022'));
   assert.ok(content.includes('.well-known/ai-commerce.json'));
+
+  // List A (website catalog) is the decided truth: llms.txt must mirror
+  // MASTER_CATALOG exactly — every name, price and SKU, no List B leftovers.
+  for (const item of MASTER_CATALOG) {
+    assert.ok(content.includes(item.name), `llms.txt missing List A product: ${item.name}`);
+    assert.ok(content.includes(item.sku), `llms.txt missing SKU: ${item.sku}`);
+    assert.ok(
+      content.includes(`₹${item.price.toLocaleString('en-IN')} / MRP ₹${item.mrp.toLocaleString('en-IN')}`),
+      `llms.txt price mismatch for ${item.name}`
+    );
+  }
+  for (const listBName of ['Anukool Rakhi Artisan Box', 'Mindful Leather Journal Kit', 'Kintsugi Ceramic Repair Kit', 'Bonsai Starter Gardening Kit', 'Artisan Cold-Process Soap Kit', 'Modern Macrame Wall Hanging Kit', 'Handmade Herbal Lip Balm Kit', 'Enchanted Forest Terrarium Kit', 'Artisan Resin Jewellery Kit', 'DIY Floral Wax Sachet Kit', 'Embroidered Linen Bookmark Kit', 'Mini Ceramic Pottery Wheel Kit', 'Botanical Canvas Tote Stencil Kit']) {
+    assert.ok(!content.includes(listBName), `llms.txt still contains List B product: ${listBName}`);
+  }
 });
 
 test('3. Product Tailoring: 22 Kits GTIN-13, SKU & Attribute Invariants', () => {

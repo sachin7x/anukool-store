@@ -1,6 +1,7 @@
 # ANUKOOL Worklog - Live Progress Tracking
 
-> **Last Updated**: 2026-10-29
+> **Last Updated**: 2026-12-18 — List A catalog decided by owner; public/llms.txt regenerated from MASTER_CATALOG (22/22 names/prices/SKUs), server + Prisma seeds verified already List A 22/22, regression test added. Root tests 33/33 exit 0, server tests 10/10 pass (wrapper process does not exit, pre-existing), build exit 0.
+> **Previous update**: 2026-10-29
 > **Current Agent**: Claude
 > **Session Start**: 2026-10-29
 > **Latest Commit**: f8d80f3 — docs(audit): refresh architecture audit with e2e verification findings; integrate Devin Toolkit skills
