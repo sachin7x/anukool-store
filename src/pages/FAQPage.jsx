@@ -9,34 +9,34 @@ function FAQPage({ onBack, onNavigate }) {
     {
       category: 'Ordering & Payment',
       items: [
-        { q: 'What payment options do you support?', a: 'We accept all Indian UPI apps (Google Pay, PhonePe, Paytm, BHIM), all major Credit/Debit Cards (Visa, Mastercard, RuPay, Amex), and Net Banking across 50+ banks. In local preview mode, you can also place demo orders instantly.' },
-        { q: 'Can I cancel or edit my order after placing it?', a: 'Yes! You can edit shipping details or cancel an order within 1 hour of placing it by emailing hello@anukool.in with your order number. Once dispatched, we follow our standard 7-day return policy.' },
-        { q: 'Is GST included in the product price?', a: 'Yes, 100% of prices listed on Anukool include all applicable GST. There are no hidden charges at checkout.' },
-        { q: 'Do you offer bulk or corporate discounts?', a: 'Yes, for orders of 20 kits or more (festive gifting, company offsites, wedding favors), we offer custom volume pricing, bespoke fabric selections, and co-branded packaging. Please use our Contact page or email hello@anukool.in.' }
+        { q: 'What payment options do you support?', a: 'UPI payment is available at checkout and your order is dispatched after we verify payment. Card payment and cash on delivery are not currently offered.' },
+        { q: 'Can I cancel or edit my order after placing it?', a: 'Contact us as soon as possible with your order number through the Contact page and we will confirm what is possible before dispatch.' },
+        { q: 'Are prices shown in rupees?', a: 'Yes, prices are shown in Indian rupees (₹). Shipping is free within India on orders of ₹999 or more, and ₹99 below that.' },
+        { q: 'Do you offer bulk or corporate gifting?', a: 'For festive gifting, company offsites or wedding favors, tell us the occasion and quantity through our Contact page and we will confirm options and pricing for your order.' }
       ]
     },
     {
       category: 'Craft Kits & Making',
       items: [
-        { q: 'Do I need any prior craft or sewing experience?', a: 'Not at all! Anukool kits are designed specifically for beginners. Panels are precision pre-cut, adhesives are pre-measured, and every step is illustrated visually.' },
-        { q: 'How long does a typical kit take to complete?', a: 'Most kits (such as the Diwali Diya Kit or Rakhi Kit) take between 45 and 75 minutes. They are designed for a relaxing evening alone, a couples date, or family craft time.' },
-        { q: 'What extra tools do I need at home?', a: 'Just a pair of standard household scissors and a clean flat table. Everything else — fabrics, embellishments, glue, tea lights, cords — is packed inside the box.' },
-        { q: 'Are the materials child-safe?', a: 'Our kits are safe for children aged 8+ with adult supervision. Fabrics are 100% natural cotton dyed with eco-friendly pigments.' }
+        { q: 'Do I need any prior craft or sewing experience?', a: 'No. Most Anukool kits are designed for beginners, and each product page lists the skill level and what is included. Textile kits use pre-cut panels; other kits list their own contents.' },
+        { q: 'How long does a typical kit take to complete?', a: 'Making time is listed on each product page where we have measured it. Textile kits in the current range list 40–90 minutes.' },
+        { q: 'What extra tools do I need at home?', a: 'A clean flat surface is enough to start for most kits. Each product page lists what is in the box where contents are published.' },
+        { q: 'Are the materials child-safe?', a: 'Age guidance is listed on each product page where available. Children should craft with adult supervision, especially with small parts, paints, heat or tools.' }
       ]
     },
     {
       category: 'Shipping & Delivery',
       items: [
-        { q: 'Where do you ship?', a: 'We ship across India to all serviceable PIN codes through Bluedart, Delhivery, and DTDC. Metro deliveries take 3–4 business days; rest of India takes 4–6 business days.' },
-        { q: 'How does free shipping work?', a: 'Any order with a cart value of ₹999 or higher automatically qualifies for free pan-India express shipping. Orders below ₹999 carry a flat ₹99 delivery charge.' },
-        { q: 'How can I track my shipment?', a: 'You will receive an automated SMS and email containing the tracking URL as soon as our Jaipur dispatch team generates the airway bill.' }
+        { q: 'Where do you ship?', a: 'We currently ship within India. International shipping is not yet available at checkout — we are working on it for customers outside India, and will publish countries, rates and delivery times here when it opens.' },
+        { q: 'How does free shipping work?', a: 'Free shipping within India on orders of ₹999 or more. Orders below ₹999 carry a flat ₹99 shipping fee. That is the same rule on product pages, in your bag and at checkout.' },
+        { q: 'How can I track my shipment?', a: 'Keep your order number safe. Dispatch updates are shared using the contact details on your order.' }
       ]
     },
     {
       category: 'Returns & Refunds',
       items: [
-        { q: 'What is your return policy?', a: 'We offer a hassle-free 7-day return window on unopened and unused kits. Contact hello@anukool.in to initiate a prepaid reverse pickup.' },
-        { q: 'What if my package arrives damaged?', a: 'In the rare event of transit damage, simply take a quick photo and message us within 48 hours. We will immediately dispatch a free replacement box without asking for the damaged kit back.' }
+        { q: 'What is your return policy?', a: 'Our full return and exchange details are being finalised and will be published on the Shipping & Returns page. If anything is wrong with your order, contact us with your order number and photos.' },
+        { q: 'What if my package arrives damaged?', a: 'Please photograph the damage and contact us as soon as you receive it, with your order number, so we can help.' }
       ]
     }
   ];
@@ -74,7 +74,7 @@ function FAQPage({ onBack, onNavigate }) {
         ))}
 
         <div style={{ textAlign: 'center', padding: '40px 0 60px' }}>
-          <p style={{ fontSize: 14, color: '#666', marginBottom: 18 }}>Have a question that is not listed here?</p>
+          <p style={{ fontSize: 14, color: '#4a4238', marginBottom: 18 }}>Have a question that is not listed here?</p>
           <button className="button dark-button" onClick={() => onNavigate('contact')}>
             TALK TO OUR TEAM <ArrowUpRight size={16}/>
           </button>

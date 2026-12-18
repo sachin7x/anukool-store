@@ -156,3 +156,11 @@ All 26 tests pass, including:
   2. Extend seed-products.js to match frontend 22 items (currently 12 in DB)
   3. Configure production Razorpay keys (currently rzp_test_replace_me placeholders)
 - Notes: System-wide proxy (8082) must be bypassed for localhost requests. npm scripts need direct vite invocation.
+
+## 2026-12-18 — Audit pass 2 (live-verification 8 partials)
+- Real 404 (public/404.html, no SPA rewrite; live unknown path = HTTP 404), skeletons/image frames,
+  reel quotes/handles removed + valid buttons, non-textile copy scoped, Privacy/FAQ honesty,
+  cards 11-22 time/difficulty from existing data (age missing, hidden), placeholder SKUs 7/11/12/13/17/18/21/22
+  purchase-locked everywhere, shopper-visible [CONFIRM] removed (one footer notice line).
+- Build OK, tests 43/43. Deployed Vercel production dpl_EjHpUeWPP4omYeh8DSEaC2GV5M3b READY.
+- No GitHub push (owner instruction), no price changes (List A/B pending), Medusa host held.

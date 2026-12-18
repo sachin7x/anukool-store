@@ -17,7 +17,7 @@ const COLORS = [
   { name: 'Kohl Charcoal', hex: '#2A2A2A' }
 ];
 
-export default function BlockPrintSimulatorModal({ isOpen, onClose, onExploreKits }) {
+export default function BlockPrintSimulatorModal({ isOpen, onClose, onExploreKits, onOrderKit }) {
   const canvasRef = useRef(null);
   const [selectedMotif, setSelectedMotif] = useState(MOTIFS[0]);
   const [selectedColor, setSelectedColor] = useState(COLORS[0]);
@@ -186,7 +186,7 @@ export default function BlockPrintSimulatorModal({ isOpen, onClose, onExploreKit
           </button>
         </div>
 
-        <p style={{ fontSize: 13, color: '#555', margin: '14px 0 16px', lineHeight: 1.6 }}>
+        <p style={{ fontSize: 13, color: '#4a4238', margin: '14px 0 16px', lineHeight: 1.6 }}>
           Experience the meditative art of Jaipur block printing. Select an authentic wooden block motif and mineral ink, then click the cotton canvas to press your print.
         </p>
 
@@ -267,7 +267,7 @@ export default function BlockPrintSimulatorModal({ isOpen, onClose, onExploreKit
                 display: 'grid',
                 placeItems: 'center',
                 pointerEvents: 'none',
-                color: '#8b8374',
+                color: '#5a5148',
                 fontSize: 13,
                 fontStyle: 'italic',
                 background: 'rgba(248, 244, 233, 0.4)'
@@ -284,7 +284,7 @@ export default function BlockPrintSimulatorModal({ isOpen, onClose, onExploreKit
             <button
               className="button"
               onClick={clearCanvas}
-              style={{ background: 'transparent', border: '1px solid #bbb', color: '#555', fontSize: 11, padding: '7px 12px' }}
+              style={{ background: 'transparent', border: '1px solid #bbb', color: '#4a4238', fontSize: 11, padding: '7px 12px' }}
             >
               <RotateCcw size={13} /> RESET FABRIC
             </button>
@@ -303,11 +303,11 @@ export default function BlockPrintSimulatorModal({ isOpen, onClose, onExploreKit
             className="button dark-button"
             onClick={() => {
               onClose();
-              onExploreKits();
+              if (onOrderKit) onOrderKit(); else onExploreKits();
             }}
             style={{ background: '#2E3A8A', fontSize: 11, padding: '8px 16px' }}
           >
-            ORDER THIS BLOCK-PRINT KIT <ArrowUpRight size={14} />
+            SHOP ANUKOOL DIWALI LIGHT-MAKING KIT · ₹699 <ArrowUpRight size={14} />
           </button>
         </div>
       </section>

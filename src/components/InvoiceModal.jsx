@@ -97,7 +97,7 @@ export default function InvoiceModal({ order, onClose }) {
                 {order.customer?.city || "Jaipur"}, {order.customer?.state || "Rajasthan"} - {order.customer?.postalCode || "302001"}
               </p>
               <p style={{ fontSize: 11, color: "#555", margin: "4px 0 0" }}>
-                <strong>Phone:</strong> {order.customer?.phone || "+91 98765 43210"}
+                <strong>Phone:</strong> {order.customer?.phone || "—"}
               </p>
             </div>
           </div>

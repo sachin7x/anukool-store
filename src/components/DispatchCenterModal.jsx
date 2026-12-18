@@ -15,7 +15,7 @@ import {
 export default function DispatchCenterModal({ order, onClose }) {
   const [activeTab, setActiveTab] = useState("whatsapp"); // 'whatsapp' | 'courier'
   const [carrierId, setCarrierId] = useState(order?.consignment?.carrierId || "delhivery");
-  const [phone, setPhone] = useState(order?.customerPhone || order?.phone || "9876543210");
+  const [phone, setPhone] = useState(order?.customerPhone || order?.phone || "");
   const [copied, setCopied] = useState(false);
 
   // Editable AWB state
@@ -161,7 +161,7 @@ export default function DispatchCenterModal({ order, onClose }) {
                     </p>
 
                     <p style={{ fontSize: 11, color: "#555", marginTop: 6 }}>
-                      ✨ <em>Need help or crafting advice? Reply right here or email hello@anukool.in. Happy crafting!</em><br />
+                      ✨ <em>Need help or crafting advice? Reply right here or email our team. Happy crafting!</em><br />
                       <strong>— Anukool Team, Jaipur</strong>
                     </p>
 
@@ -186,7 +186,7 @@ export default function DispatchCenterModal({ order, onClose }) {
                     type="tel"
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
-                    placeholder="e.g. 919876543210 or 9876543210"
+                    placeholder="Customer WhatsApp number"
                     style={{ fontSize: 14, fontWeight: 700 }}
                   />
                 </label>

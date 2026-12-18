@@ -1,0 +1,13 @@
+**/node_modules
+dist
+.git
+.claude
+.devin
+ANUKOOL_PLAN
+anukool-next
+docs
+tests
+scripts
+*.md
+split_pages.py
+.vercel

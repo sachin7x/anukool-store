@@ -5,9 +5,9 @@
   "merchant": {
     "sellerName": "Anukool (अनुकूल) — Crafted for Connection",
     "parentEntity": "M/s V K Enterprises, Jaipur",
-    "sellerStoreUrl": "https://anukool.in",
-    "sellerTermsOfServiceUrl": "https://anukool.in/#terms",
-    "sellerPrivacyPolicyUrl": "https://anukool.in/#privacy",
+    "sellerStoreUrl": "https://anukool-store.vercel.app",
+    "sellerTermsOfServiceUrl": "https://anukool-store.vercel.app/#terms",
+    "sellerPrivacyPolicyUrl": "https://anukool-store.vercel.app/#privacy",
     "sellerContactEmail": "hello@anukool.in",
     "originCity": "Jaipur",
     "originState": "Rajasthan",

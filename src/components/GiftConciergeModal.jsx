@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Sparkles, Check, ArrowUpRight, ShieldCheck, Heart, ShoppingBag } from 'lucide-react';
 import { evaluateGiftIntent } from '../lib/typesafe';
 import { money } from '../lib/utils';
+import { ProductImage, isPlaceholderPhoto } from './ProductCard';
 
 export default function GiftConciergeModal({
   isOpen,
@@ -61,14 +62,14 @@ export default function GiftConciergeModal({
         className="checkout-modal gift-concierge-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Anukool AI Gift Concierge"
+        aria-label="Anukool Gift Finder"
         onClick={e => e.stopPropagation()}
         style={{ maxWidth: 680, width: '92%', maxHeight: '90vh', overflowY: 'auto' }}
       >
         <div className="drawer-heading" style={{ borderBottom: '1px solid #e8e1d7', paddingBottom: 16 }}>
           <div>
             <div className="eyebrow" style={{ color: '#D4AF37', display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Sparkles size={14} /> TYPESAFE SYSTEM ONE (JEV)
+              <Sparkles size={14} /> GIFT FINDER
             </div>
             <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 26, margin: '4px 0 0', color: '#2E3A8A' }}>
               Gift Concierge
@@ -81,7 +82,7 @@ export default function GiftConciergeModal({
 
         <div style={{ marginTop: 18 }}>
           <p style={{ fontSize: 13, color: '#555', margin: '0 0 12px' }}>
-            Describe who you are making or gifting for. TypeSafe Jev evaluates semantic resonance, budget boundaries, and craft complexity.
+            Tell us who the gift is for and your budget. We will suggest kits that fit — for example, “Diwali gift for my mother under ₹1,000”.
           </p>
 
           <form
@@ -112,7 +113,7 @@ export default function GiftConciergeModal({
               disabled={loading}
               style={{ background: '#2E3A8A', whiteSpace: 'nowrap', padding: '0 20px' }}
             >
-              {loading ? 'ANALYZING…' : 'MATCH KITS'}
+              {loading ? 'FINDING…' : 'FIND KITS'}
             </button>
           </form>
 
@@ -146,41 +147,12 @@ export default function GiftConciergeModal({
           {/* Results Display */}
           {results && (
             <div>
-              {/* TypeSafe Judgment Badges */}
-              <div
-                style={{
-                  background: '#F8F4E9',
-                  border: '1px solid #e8e1d7',
-                  borderRadius: 10,
-                  padding: '10px 14px',
-                  marginBottom: 16,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: 10,
-                  fontSize: 11
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <ShieldCheck size={14} style={{ color: '#2E3A8A' }} />
-                  <span>
-                    <strong>Budget Noul:</strong> {results.budgetFit.satisfied ? 'Satisfied' : 'Exceeded'}{' '}
-                    (P = {results.budgetFit.probability})
-                  </span>
-                </div>
-                <div>
-                  <strong>Score:</strong> {'★'.repeat(results.sentimentScore.score)} {results.sentimentScore.label}
-                </div>
-                <div style={{ color: '#666' }}>
-                  ⚡ {results.latencyMs}ms System One latency
-                </div>
-              </div>
-
               {/* Recommendations List */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {results.topPicks.map((kit, idx) => (
                   <div
                     key={kit.id}
+                    className="concierge-card"
                     style={{
                       display: 'flex',
                       gap: 16,
@@ -207,7 +179,7 @@ export default function GiftConciergeModal({
                           letterSpacing: '0.05em'
                         }}
                       >
-                        ✦ HIGHEST JEV CHOICE RESONANCE ({Math.round(kit.choiceProbability * 100)}%)
+                        ✦ OUR TOP PICK FOR YOU
                       </div>
                     )}
                     <div
@@ -222,15 +194,7 @@ export default function GiftConciergeModal({
                         placeItems: 'center'
                       }}
                     >
-                      {kit.image ? (
-                        <img
-                          src={kit.image}
-                          alt={kit.name}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        />
-                      ) : (
-                        <span style={{ fontSize: 32 }}>{kit.emoji}</span>
-                      )}
+                      <ProductImage product={kit} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -261,6 +225,7 @@ export default function GiftConciergeModal({
                       <p style={{ fontSize: 11, color: '#666', margin: '0 0 6px', lineHeight: 1.4 }}>
                         {kit.description?.slice(0, 85)}…
                       </p>
+                      <p style={{ fontSize: 11, color: '#4c5a3a', margin: '0 0 6px' }}>{idx === 0 ? 'Best match for what you described.' : 'Also a good fit.'} {kit.craftTime ? `Making time: ${kit.craftTime}.` : ''}</p>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                         <strong style={{ fontSize: 14, color: '#2E3A8A' }}>{money(kit.price)}</strong>
                         <span style={{ fontSize: 11, textDecoration: 'line-through', color: '#999' }}>
@@ -268,11 +233,15 @@ export default function GiftConciergeModal({
                         </span>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
+                    <div className="concierge-card-actions" style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
                       <button
                         className="button dark-button"
+                        disabled={isPlaceholderPhoto(kit)}
+                        aria-label={isPlaceholderPhoto(kit) ? `${kit.name}: photo coming soon, ordering opens soon` : undefined}
                         onClick={() => {
-                          onAddToCart(kit.id, 1);
+                          if (isPlaceholderPhoto(kit)) return;
+                          if (kit.variantOptions?.length) { onSelectProduct(kit); onClose(); }
+                          else onAddToCart(kit.id, 1);
                         }}
                         style={{
                           background: '#2E3A8A',
@@ -283,7 +252,7 @@ export default function GiftConciergeModal({
                           gap: 4
                         }}
                       >
-                        <ShoppingBag size={12} /> ADD TO BAG
+                        <ShoppingBag size={12} /> {isPlaceholderPhoto(kit) ? 'PHOTO COMING SOON' : kit.variantOptions?.length ? 'CHOOSE OPTIONS' : 'ADD TO BAG'}
                       </button>
                       <button
                         onClick={() => {

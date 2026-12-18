@@ -1,22 +1,36 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   ArrowLeft, ShoppingBag, Paintbrush, ShieldCheck, Truck, Share2,
   Check, Heart, ArrowUpRight, Play, Star, ChevronDown, Plus, Minus
 } from "lucide-react";
 import { money } from "../lib/utils";
-import { ProductCard } from "../components/ProductCard";
-import { AnukoolPageFooter } from "../components/AnukoolLayout";
+import { ProductCard, ProductImage, stockState, isPlaceholderPhoto } from "../components/ProductCard";
 import ReviewModal from "../components/ReviewModal";
 
 function ProductPage({
   product: p, products, onBack, onAddToCart, onBuyNow,
-  onSelectRelated, isWishlisted, onToggleWishlist, cartCount, onOpenCart, currency = 'INR'
+  onSelectRelated, isWishlisted, onToggleWishlist, cartCount, onOpenCart, onAddRelated, wishlisted = []
 }) {
   const [activeImgIndex, setActiveImgIndex] = useState(0);
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState('story');
   const [copied, setCopied] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
+  const [variant, setVariant] = useState('');
+  const [personalization, setPersonalization] = useState('');
+  const [variantError, setVariantError] = useState('');
+  const [pin, setPin] = useState('');
+  const [pinMessage, setPinMessage] = useState('');
+  // Reset gallery/tab/options whenever the product changes — never show the
+  // previous product's image or tab on the next product.
+  useEffect(() => {
+    setActiveImgIndex(0); setQty(1); setActiveTab('story');
+    setVariant(''); setPersonalization(''); setVariantError(''); setPin(''); setPinMessage('');
+    try {
+      const all = JSON.parse(localStorage.getItem('ank_reviews') || '[]');
+      setReviewsList(all.filter(r => r.productId === p.id));
+    } catch { setReviewsList([]); }
+  }, [p.id]);
   const [reviewsList, setReviewsList] = useState(() => {
     try {
       const all = JSON.parse(localStorage.getItem('ank_reviews') || '[]');
@@ -26,7 +40,13 @@ function ProductPage({
     }
   });
 
-  const gallery = p.images && p.images.length > 0 ? p.images : (p.image ? [p.image] : []);
+  const gallery = [...new Set(p.images && p.images.length > 0 ? p.images : (p.image ? [p.image] : []))];
+  const stock = stockState(p);
+  const needsVariant = Array.isArray(p.variantOptions) && p.variantOptions.length > 0;
+  const isDigital = !!p.digital;
+  const photoComingSoon = isPlaceholderPhoto(p);
+  const purchaseDisabled = photoComingSoon || stock.key === 'out' || stock.key === 'coming-soon';
+  const isTextile = p.category === 'Gifting & Fabric' && !isDigital;
   const currentImg = gallery[activeImgIndex] || gallery[0] || null;
 
   const related = products.filter(item => item.id !== p.id && item.category === p.category).slice(0, 4);
@@ -39,19 +59,6 @@ function ProductPage({
 
   return (
     <div className="product-page">
-      <header className="site-header" style={{ position: 'sticky', top: 0, zIndex: 10 }}>
-        <a className="brand" href="#" onClick={e => { e.preventDefault(); onBack(); }}>
-          anu<span>kool</span><i>.</i>
-        </a>
-        <div className="header-actions">
-          <button className="page-back-btn" onClick={onBack}>
-            <ArrowLeft size={14}/> ALL KITS
-          </button>
-          <button className="bag-button" onClick={onOpenCart}>
-            <ShoppingBag size={16}/> BAG <span>{cartCount}</span>
-          </button>
-        </div>
-      </header>
 
       <div className="wrap">
         <nav className="product-breadcrumbs" aria-label="Breadcrumb">
@@ -68,9 +75,11 @@ function ProductPage({
             <div className="product-gallery-main" style={{ background: p.color }}>
               <span className="product-gallery-badge">{p.tag || 'Craft Kit'}</span>
               {currentImg ? (
-                <img src={currentImg} alt={p.name} />
+                <span className="product-image-frame is-loaded">
+                  <img key={p.id + currentImg} src={currentImg} alt={p.name} fetchPriority="high" decoding="async" />
+                </span>
               ) : (
-                <span className="product-gallery-emoji">{p.emoji}</span>
+                <ProductImage product={p} className="product-gallery-placeholder" />
               )}
             </div>
 
@@ -78,11 +87,12 @@ function ProductPage({
               <div className="product-thumbs">
                 {gallery.map((img, i) => (
                   <button
+                    aria-label={`Show photo ${i + 1} of ${p.name}`}
                     key={img + i}
                     className={`product-thumb-btn ${activeImgIndex === i ? 'active' : ''}`}
                     onClick={() => setActiveImgIndex(i)}
                   >
-                    <img src={img} alt={`Angle ${i + 1}`} />
+                    <img src={img} alt={`${p.name} photo ${i + 1}`} loading="lazy" />
                   </button>
                 ))}
               </div>
@@ -116,9 +126,9 @@ function ProductPage({
             )}
 
             <div className="trust-row" style={{ padding: '16px 0 0', justifyContent: 'flex-start', gap: 20 }}>
-              <div><Paintbrush/><span>Jaipur Handcraft</span></div>
-              <div><ShieldCheck/><span>Pre-tested Guide</span></div>
-              <div><Truck/><span>Dispatches in 24h</span></div>
+              <div><Paintbrush/><span>{isTextile ? 'Block-printed in Jaipur' : isDigital ? 'Patterns from Jaipur' : 'Jaipur-inspired craft'}</span></div>
+              <div><ShieldCheck/><span>Step-by-step guide included</span></div>
+              {!isDigital && <div><Truck/><span>Free shipping in India ₹999+</span></div>}
             </div>
           </div>
 
@@ -128,12 +138,11 @@ function ProductPage({
             <h1>{p.name}</h1>
 
             <div className="product-review-summary">
-              <span className="stars">★★★★★</span>
-              <span>{Number(p.rating || 4.8).toFixed(1)}</span>
-              <small>({p.reviewsCount || 120} verified makers)</small>
+              <span>{reviewsList.length ? `${reviewsList.length} review${reviewsList.length === 1 ? '' : 's'} on this device` : 'No reviews yet'}</span>
               <button
                 onClick={shareKit}
-                style={{ marginLeft: 'auto', background: 'none', border: 0, color: '#777', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, fontSize: 11 }}
+                aria-label={`Share ${p.name}`}
+                style={{ marginLeft: 'auto', background: 'none', border: 0, color: '#4a4238', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, minHeight: 44 }}
               >
                 <Share2 size={13}/> {copied ? 'Link Copied!' : 'Share kit'}
               </button>
@@ -141,62 +150,112 @@ function ProductPage({
 
             <div className="product-pricing-card">
               <div className="product-price-line">
-                <strong>{money(p.price, currency)}</strong>
+                <strong>{money(p.price)}</strong>
                 {p.mrp && p.mrp > p.price && (
                   <>
-                    <span className="mrp">{money(p.mrp, currency)}</span>
-                    <span className="save-pill">Save {money(p.mrp - p.price, currency)}</span>
+                    <span className="mrp">{money(p.mrp)}</span>
+                    <span className="save-pill">Save {money(p.mrp - p.price)}</span>
                   </>
                 )}
               </div>
-              <div className="product-tax-note">All taxes included. Free Pan-India shipping above ₹999.</div>
+              <div className="product-tax-note">{isDigital ? 'Digital product — no shipping charge.' : 'Prices in ₹. Free shipping within India on orders of ₹999 or more; ₹99 below that.'}</div>
             </div>
 
             <p className="product-description-lead">{p.description}</p>
 
+            {photoComingSoon && (
+              <p className="photo-coming-soon-note" role="status">Photo coming soon — ordering opens soon for this kit.</p>
+            )}
+            {!isDigital && !photoComingSoon && (
             <div className="product-perks-checklist">
-              <div><Check size={16}/> Everything needed included — no extra trips to craft shops</div>
-              <div><Check size={16}/> Handcrafted block-printed Jaipur pure cotton panels</div>
-              <div><Check size={16}/> Illustrated step-by-step guidebook & HD artisan video link</div>
+              <div><Check size={16}/> Contents listed in full below — check before you buy</div>
+              {isTextile && <div><Check size={16}/> Block-printed Jaipur cotton panels in this kit</div>}
+              <div><Check size={16}/> Step-by-step guide included</div>
             </div>
+            )}
 
             <div className="detail-stock" style={{ margin: 0 }}>
-              <span className={p.stock > 0 ? 'stock-dot' : 'stock-dot out'}/>
-              {p.stock > 0 ? (
-                p.stock < 15 ? `Only ${p.stock} kits remaining in this artisan batch` : 'In stock — ready to ship from Jaipur workshop'
-              ) : (
-                'Currently handcrafting next batch'
-              )}
+              <span className={photoComingSoon || stock.key === 'out' || stock.key === 'coming-soon' ? 'stock-dot out' : 'stock-dot'}/>
+              {photoComingSoon ? 'Photo coming soon — ordering opens soon' : stock.label}{!photoComingSoon && stock.key === 'in' && !isDigital ? ' — ready to ship from Jaipur' : ''}
             </div>
 
+            {needsVariant && !photoComingSoon && (
+              <label className="variant-field">
+                <span>{p.variantLabel || 'Choose an option'} *</span>
+                <select value={variant} onChange={e => { setVariant(e.target.value); setVariantError(''); }} aria-label={`${p.variantLabel || 'Choose an option'} for ${p.name}`} required>
+                  <option value="">Please choose…</option>
+                  {p.variantOptions.map(v => <option key={v} value={v}>{v}</option>)}
+                </select>
+              </label>
+            )}
+            {p.personalization && !photoComingSoon && (
+              <label className="variant-field">
+                <span>Personalisation (optional) — name, initials or date</span>
+                <input value={personalization} onChange={e => setPersonalization(e.target.value)} maxLength={40} placeholder="e.g. For Ananya, 2026" aria-label={`Personalisation for ${p.name}`} />
+              </label>
+            )}
+            {variantError && <p className="card-error" role="alert">{variantError}</p>}
+
             <div className="product-purchase-row">
-              <div className="product-qty-selector">
-                <button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity"><Minus size={13}/></button>
-                <span>{qty}</span>
-                <button onClick={() => setQty(Math.min(p.stock || 99, qty + 1))} disabled={qty >= p.stock} aria-label="Increase quantity"><Plus size={13}/></button>
-              </div>
-
-              <button className="button dark-button product-add-cart-btn" onClick={() => onAddToCart(qty)}>
-                ADD TO BAG · {money(p.price * qty, currency)}
+              {!isDigital && !photoComingSoon && (
+                <div className="product-qty-selector">
+                  <button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity"><Minus size={13}/></button>
+                  <span aria-label={`Quantity ${qty}`}>{qty}</span>
+                  <button onClick={() => setQty(Math.min(p.stock || 99, qty + 1))} disabled={qty >= p.stock} aria-label="Increase quantity"><Plus size={13}/></button>
+                </div>
+              )}
+              <button className="button dark-button product-add-cart-btn" disabled={purchaseDisabled}
+                onClick={() => {
+                  if (needsVariant && !variant) { setVariantError(`Please choose an option for ${p.name} first.`); return; }
+                  onAddToCart(isDigital ? 1 : qty, { variant: variant || null, personalization });
+                }}>
+                {photoComingSoon ? 'PHOTO COMING SOON — ORDERING OPENS SOON' : stock.key === 'out' ? 'SOLD OUT' : stock.key === 'coming-soon' ? 'COMING SOON' : <>ADD TO BAG · {money(p.price * (isDigital ? 1 : qty))}</>}
               </button>
-
-              <button className="button product-buy-now-btn" onClick={() => onBuyNow(qty)}>
+              <button className="button product-buy-now-btn" disabled={purchaseDisabled}
+                onClick={() => {
+                  if (needsVariant && !variant) { setVariantError(`Please choose an option for ${p.name} first.`); return; }
+                  onBuyNow(isDigital ? 1 : qty, { variant: variant || null, personalization });
+                }}>
                 BUY NOW <ArrowUpRight size={15}/>
               </button>
-
               <button
                 className={`product-wish-btn ${isWishlisted ? 'saved' : ''}`}
                 onClick={onToggleWishlist}
-                title={isWishlisted ? 'Remove from wishlist' : 'Save for later'}
+                aria-label={isWishlisted ? `Remove ${p.name} from saved` : `Save ${p.name}`}
+                aria-pressed={!!isWishlisted}
               >
                 <Heart size={18} fill={isWishlisted ? 'currentColor' : 'none'}/>
               </button>
             </div>
 
-            <div className="product-delivery-estimate">
-              <Truck size={17} style={{ color: '#2E3A8A', flexShrink: 0 }}/>
-              <span>Enter your PIN code at checkout for express delivery (3–5 business days across India).</span>
-            </div>
+            {isDigital ? (
+              <div className="digital-terms">
+                <h3>Digital subscription — how it works</h3>
+                <ul>
+                  <li>Delivered digitally. No shipping, no PIN code, nothing physical is posted.</li>
+                  <li>Subscription duration, renewal, cancellation and access details will be published here before ordering opens.</li>
+                </ul>
+              </div>
+            ) : (
+              <>
+                <form className="pin-check" onSubmit={e => {
+                  e.preventDefault();
+                  if (!/^\d{6}$/.test(pin.trim())) setPinMessage('Please enter a valid 6-digit Indian PIN code.');
+                  else setPinMessage(`PIN ${pin.trim()} format looks right. We ship within India: free on orders of ₹999 or more, ₹99 below that. Delivery date is shared after dispatch.`);
+                }}>
+                  <label htmlFor="pin-input">Check delivery PIN code</label>
+                  <div>
+                    <input id="pin-input" inputMode="numeric" maxLength={6} value={pin} onChange={e => setPin(e.target.value.replace(/[^0-9]/g, ''))} placeholder="e.g. 302001" aria-label="Delivery PIN code" />
+                    <button type="submit" className="button">CHECK</button>
+                  </div>
+                  {pinMessage && <p role="status">{pinMessage}</p>}
+                </form>
+                <div className="buy-trust">
+                  <p><Truck size={15}/> Free shipping in India on orders of ₹999 or more · ₹99 below ₹999. International shipping is not yet available at checkout.</p>
+                  <p><ShieldCheck size={15}/> Payment is verified before dispatch. See Shipping &amp; Returns for the current policy.</p>
+                </div>
+              </>
+            )}
           </div>
         </section>
 
@@ -212,7 +271,7 @@ function ProductPage({
               The Craft Experience
             </button>
             <button className={`product-tab-link ${activeTab === 'box' ? 'active' : ''}`} onClick={() => setActiveTab('box')}>
-              What's in the Box
+              {isDigital ? "What's included" : "What's in the Box"}
             </button>
             <button className={`product-tab-link ${activeTab === 'how' ? 'active' : ''}`} onClick={() => setActiveTab('how')}>
               How to Make It
@@ -253,22 +312,23 @@ function ProductPage({
 
             {activeTab === 'story' && (
               <div>
-                <h3>Crafted with intention in Jaipur</h3>
-                <p>
-                  Every fabric panel in this kit is hand-stamped using traditional wooden blocks by master artisans in Sanganer, Jaipur. Unlike mass-produced decor, this kit turns an ordinary weekend evening into a calm, grounding ritual of making.
-                </p>
-                <p>
-                  Whether you are crafting alone to unwind, pairing up for a memorable date night, or making a heartfelt gift for a festival, the tactile pleasure of pure Indian cotton and mindful assembly makes the finished piece uniquely yours.
-                </p>
+                <h3>{isDigital ? 'Patterns from Jaipur, delivered digitally' : 'Made to be made by hand'}</h3>
+                <p>{p.description}</p>
+                {isTextile
+                  ? <p>The fabric panels in this kit are block-printed in Jaipur using carved wooden blocks. Slight variations between prints are part of hand printing.</p>
+                  : isDigital
+                    ? <p>These patterns are drawn from Jaipur block-print motifs and delivered as digital files. Nothing physical is posted.</p>
+                    : <p>This kit is part of Anukool's Jaipur-inspired DIY range. It is not a textile kit — the contents for this project are listed below.</p>}
               </div>
             )}
 
             {activeTab === 'box' && (
               <div>
                 <h3>Everything you need is packed inside</h3>
-                <p>No unexpected missing tools. We pack every single necessary piece so you can begin making right out of the presentation box:</p>
+                <p>{isDigital ? 'Your digital subscription includes:' : 'Packed inside this kit:'}</p>
+                {p.components ? (
                 <div className="components-pill-list">
-                  {(p.components || 'Pre-cut fabric panels, Coordinating threads, Embellishments, Illustrated instructions, Gift box')
+                  {p.components
                     .split(',')
                     .map((item, idx) => (
                       <div className="component-item-pill" key={item + idx}>
@@ -276,6 +336,9 @@ function ProductPage({
                       </div>
                     ))}
                 </div>
+                ) : (
+                  <p>The full contents list for this kit will be published here before ordering opens.</p>
+                )}
               </div>
             )}
 
@@ -285,18 +348,18 @@ function ProductPage({
                 <div className="how-steps" style={{ padding: '16px 0 0' }}>
                   <div className="how-step">
                     <div className="how-step-num">1</div>
-                    <h3>Unbox & Prep</h3>
-                    <p>Lay out your pre-cut block-printed panels and accessories on a flat table. Scan the booklet QR code to watch our artisan video guide.</p>
+                    <h3>{isDigital ? 'Open & Choose' : 'Unbox & Prep'}</h3>
+                    <p>{isDigital ? 'Open your pattern files and choose a project.' : p.category === 'Food' ? 'Wash hands, clear a clean work surface, and read the guide once before starting.' : p.category === 'Gardening' ? 'Choose a spot with the light this plant needs and lay out the kit contents.' : 'Lay out the kit contents on a clean flat table and read the guide once before starting.'}</p>
                   </div>
                   <div className="how-step">
                     <div className="how-step-num">2</div>
-                    <h3>Assemble & Embellish</h3>
-                    <p>Follow the numbered photo diagrams to shape and stitch the fabric panels. Add mirrors, charms, or custom initial patches.</p>
+                    <h3>{isDigital ? 'Print & Make' : p.category === 'Food' ? 'Make & Taste' : p.category === 'Gardening' ? 'Plant & Settle' : 'Assemble & Embellish'}</h3>
+                    <p>{isDigital ? 'Print a pattern at the size you need and follow the project guide.' : 'Follow the step-by-step guide included with this kit.'}</p>
                   </div>
                   <div className="how-step">
                     <div className="how-step-num">3</div>
-                    <h3>Illuminate or Gift</h3>
-                    <p>Turn on the warm tea light or pack your finished handmade masterpiece into the included gift box to delight someone special.</p>
+                    <h3>{p.category === 'Food' ? 'Serve & Share' : p.category === 'Gardening' ? 'Water & Watch' : 'Finish & Gift'}</h3>
+                    <p>{p.category === 'Food' ? 'Serve fresh and share it while it is at its best.' : p.category === 'Gardening' ? 'Water as guided and watch it settle in over the coming days.' : 'Finish the piece, add your personal touch, and gift it or keep it for your home.'}</p>
                   </div>
                 </div>
               </div>
@@ -307,12 +370,12 @@ function ProductPage({
                 <h3>Kit Specifications</h3>
                 <table className="product-specs-table">
                   <tbody>
-                    <tr><td>Materials</td><td>{p.materials || '100% Cotton, Natural dyes, Recycled paper'}</td></tr>
-                    <tr><td>Dimensions</td><td>{p.dimensions || 'Standard craft kit proportions'}</td></tr>
-                    <tr><td>Artisan Provenance</td><td>Jaipur, Rajasthan (V K Enterprises partnership)</td></tr>
-                    <tr><td>Craft Time</td><td>{p.craftTime || '45–60 minutes'}</td></tr>
-                    <tr><td>Skill Level</td><td>{p.difficulty || 'Beginner Friendly (Zero prior experience)'}</td></tr>
-                    <tr><td>Customization</td><td>{p.customization || 'Personalizable with initials or dates'}</td></tr>
+                    {p.materials && <tr><td>Materials</td><td>{p.materials}</td></tr>}
+                    {p.dimensions && <tr><td>Dimensions</td><td>{p.dimensions}</td></tr>}
+                    <tr><td>From</td><td>Anukool, Jaipur, Rajasthan</td></tr>
+                    {p.craftTime && <tr><td>Craft Time</td><td>{p.craftTime}</td></tr>}
+                    {p.difficulty && <tr><td>Skill Level</td><td>{p.difficulty}</td></tr>}
+                    <tr><td>Customization</td><td>{p.customization || 'No options for this kit'}</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -324,8 +387,8 @@ function ProductPage({
         <section style={{ margin: '40px 0 60px' }}>
           <div className="section-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16 }}>
             <div>
-              <div className="eyebrow muted">VERIFIED MAKER REVIEWS</div>
-              <h2>Loved by hands across India.</h2>
+              <div className="eyebrow muted">REVIEWS</div>
+              <h2>{reviewsList.length ? `${reviewsList.length} review${reviewsList.length === 1 ? '' : 's'}` : 'No reviews yet'}</h2>
             </div>
             <button
               className="button dark-button"
@@ -360,37 +423,14 @@ function ProductPage({
                 )}
                 <div className="review-author">
                   <strong>{r.author} {r.city ? `(${r.city})` : ''}</strong>
-                  <span className="review-verified"><Check size={12}/> Verified Maker</span>
+                  <span className="review-verified">{r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-IN') : 'Date not recorded'} · submitted on this device</span>
                 </div>
               </div>
             ))}
 
-            <div className="review-card">
-              <div className="stars">★★★★★</div>
-              <p>"I made this for my sister on Rakhi and she actually teared up. The quality of the block-printed cotton is stunning and the instructions were so clear."</p>
-              <div className="review-author">
-                <strong>Ananya Joshi (Pune)</strong>
-                <span className="review-verified"><Check size={12}/> Verified Maker</span>
-              </div>
-            </div>
-
-            <div className="review-card">
-              <div className="stars">★★★★★</div>
-              <p>"A wonderful couples activity! We put on some music and completed our fabric diyas together in an hour. Looks gorgeous on our dining table."</p>
-              <div className="review-author">
-                <strong>Vikram & Neha (Bengaluru)</strong>
-                <span className="review-verified"><Check size={12}/> Verified Maker</span>
-              </div>
-            </div>
-
-            <div className="review-card">
-              <div className="stars">★★★★★</div>
-              <p>"The packaging was so premium. Everything felt intentional, from the natural cotton scent to the little brass charms. Will definitely order again!"</p>
-              <div className="review-author">
-                <strong>Pooja Deshmukh (Jaipur)</strong>
-                <span className="review-verified"><Check size={12}/> Verified Maker</span>
-              </div>
-            </div>
+            {reviewsList.length === 0 && (
+              <p className="no-reviews">No reviews for this kit yet. If you have made it, your honest review — with the date — will appear here.</p>
+            )}
           </div>
         </section>
 
@@ -409,11 +449,10 @@ function ProductPage({
                 <ProductCard
                   key={item.id}
                   product={item}
-                  onAdd={() => onAddToCart(1)}
+                  onAdd={(opts) => onAddRelated && onAddRelated(item, opts)}
                   onOpen={() => onSelectRelated(item)}
-                  saved={false}
-                  onSave={() => {}}
-                  currency={currency}
+                  saved={wishlisted.includes(item.id)}
+                  onSave={() => onToggleWishlist(item.id)}
                 />
               ))}
             </div>
@@ -421,10 +460,6 @@ function ProductPage({
         )}
       </div>
 
-      <AnukoolPageFooter onNavigate={pageKey => {
-        if (pageKey === 'store') onBack();
-        else window.location.hash = pageKey;
-      }} />
 
       {showReviewModal && (
         <ReviewModal

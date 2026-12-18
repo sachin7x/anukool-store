@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.js && cd server && (node src/index.js > /tmp/test-server.log 2>&1 & sleep 2 && node --test test/*.test.js; pkill -f 'node src/index.js' 2>/dev/null)"
+    "test": "node --test tests/*.test.js && cd server && (SESSION_SECRET=test-only-secret-at-least-32-chars-long node src/index.js > /tmp/test-server.log 2>&1 & sleep 2 && node --test test/*.test.js; pkill -f 'node src/index.js' 2>/dev/null)"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

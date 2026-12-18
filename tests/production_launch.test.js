@@ -36,7 +36,7 @@ test('Phase A: PWA Manifest & Service Worker Compliance', () => {
   const swPath = path.join(rootDir, 'public', 'sw.js');
   assert.ok(fs.existsSync(swPath), 'sw.js must exist in public/');
   const swContent = fs.readFileSync(swPath, 'utf8');
-  assert.ok(swContent.includes('anukool-v1'), 'Service worker must specify cache version');
+  assert.ok(swContent.includes('anukool-v3'), 'Service worker must specify cache version');
   assert.ok(swContent.includes('addEventListener(\'fetch\''), 'Service worker must intercept fetch requests');
 
   // 3. Verify index.html links to manifest and registers sw
@@ -110,13 +110,14 @@ test('Phase C: WhatsApp Automated Dispatch Notification Generation', () => {
   assert.ok(decodedText.includes('V K Enterprises, Jaipur'), 'Must reference V K Enterprises Jaipur workshop');
   assert.ok(decodedText.includes('BD88291024'), 'Must include AWB tracking number');
   assert.ok(decodedText.includes('Diwali Light-Making Kit'), 'Must include kit name');
-  assert.ok(decodedText.includes('hello@anukool.in'), 'Must include support email');
+  assert.ok(!decodedText.includes('[CONFIRM'), 'Customer message must not show placeholder text');
+  assert.ok(!decodedText.includes('@'), 'Customer message must not publish an unverified email');
 });
 
 test('Phase C: Indian GST Commerce & Tax Breakdown Invariants', () => {
   // Constant verification
-  assert.equal(VK_ENTERPRISES_GSTIN, '08AABCV1234F1Z8');
-  assert.ok(VK_ENTERPRISES_ADDRESS.includes('Sanganer, Jaipur, Rajasthan'));
+  assert.equal(VK_ENTERPRISES_GSTIN, '[CONFIRM: GSTIN]', 'Must not publish unverified GSTIN');
+  assert.ok(VK_ENTERPRISES_ADDRESS.includes('Jaipur, Rajasthan'));
 
   // 1. Intra-State (Rajasthan -> Rajasthan): CGST (2.5%) + SGST (2.5%)
   const intraTax = calculateGstBreakdown(1050, 'Rajasthan');
@@ -165,4 +166,15 @@ test('Phase E: Cloudflare Pages & Deployment Invariants', () => {
   assert.ok(wranglerContent.includes('pages_build_output_dir = "dist"'), 'Must target dist directory for Pages');
   assert.ok(wranglerContent.includes('anukool.jaipur@upi'), 'Must include VPA in environment vars');
   assert.ok(wranglerContent.includes('08AABCV1234F1Z8'), 'Must include GSTIN in environment vars');
+});
+
+test('Audit 2026-12-18: no dev leakage, fake reviews or unverified claims in shopper code', () => {
+  const files = ['src/App.jsx','src/pages/FAQPage.jsx','src/pages/ProductPage.jsx','src/components/GiftConciergeModal.jsx','src/components/ProductCard.jsx','src/pages/BrandAssetsPage.jsx','src/pages/OurStoryPage.jsx','src/pages/HowItWorksPage.jsx'];
+  const code = files.map(f => fs.readFileSync(path.join(rootDir, f), 'utf8')).join('\n');
+  for (const banned of ['local preview mode','demo orders','12,000+','19,000+','Ananya Joshi','Pasta, sushi','resonance','System One latency','HANDMADE FINDS','Crafting your experience']) {
+    assert.ok(!code.includes(banned), `Must not contain: ${banned}`);
+  }
+  assert.ok(code.includes("page === '404'") || code.includes("'404'"), 'Must route unknown pages to 404');
+  assert.ok(code.includes('document.title'), 'Must set per-page browser titles');
+  assert.ok(code.includes('Photo coming soon'), 'Missing product photos must use labelled placeholder');
 });

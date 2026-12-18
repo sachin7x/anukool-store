@@ -174,7 +174,7 @@ test('10. View Transitions & Block Print Studio Invariants', async () => {
   const appCode = fs.readFileSync(path.join(rootDir, 'src/App.jsx'), 'utf8');
   assert.ok(appCode.includes('BlockPrintSimulatorModal'), 'Must import and mount BlockPrintSimulatorModal');
   assert.ok(appCode.includes('TRY BLOCK PRINTING'), 'Must provide TRY BLOCK PRINTING triggers');
-  assert.ok(appCode.includes('currency-selector-wrap'), 'Must provide currency selector in header');
+  assert.ok(!appCode.includes('currency-selector-wrap'), 'Currency switcher removed until international checkout is real');
 });
 
 

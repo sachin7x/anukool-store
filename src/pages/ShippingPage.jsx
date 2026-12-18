@@ -10,12 +10,12 @@ function ShippingPage({ onBack, onNavigate }) {
         <div className="wrap">
           <div className="eyebrow">✦ PAN-INDIA POLICIES</div>
           <h1>Shipping, Delivery & Returns</h1>
-          <p>Clear, customer-first delivery guidelines backed by our Jaipur fulfillment hub.</p>
+          <p>One shipping rule everywhere: free shipping within India on orders of ₹999 or more; ₹99 below that.</p>
         </div>
       </div>
       <div className="wrap policy-section">
         <h2>Delivery Timelines & Rates</h2>
-        <p>Every Anukool order is carefully hand-inspected, packed in protective corrugated packaging, and dispatched directly from our workshop in Jaipur, Rajasthan.</p>
+        <p>Orders are packed in Jaipur, Rajasthan. We currently ship within India; international shipping is not yet available at checkout.</p>
         <table className="shipping-table">
           <thead>
             <tr>
@@ -26,36 +26,28 @@ function ShippingPage({ onBack, onNavigate }) {
           </thead>
           <tbody>
             <tr>
-              <td>Orders ₹999 and above (Pan-India)</td>
-              <td>3–5 business days</td>
+              <td>Orders ₹999 and above (within India)</td>
+              <td>Shared after dispatch</td>
               <td><strong style={{ color: '#2E3A8A' }}>FREE</strong></td>
             </tr>
             <tr>
-              <td>Orders below ₹999 (Pan-India)</td>
-              <td>3–5 business days</td>
+              <td>Orders below ₹999 (within India)</td>
+              <td>Shared after dispatch</td>
               <td>₹99 flat</td>
             </tr>
             <tr>
-              <td>Jaipur Local Delivery</td>
-              <td>Next business day</td>
-              <td>FREE</td>
+              <td>International</td>
+              <td colSpan={2}>Not yet available at checkout</td>
             </tr>
           </tbody>
         </table>
 
-        <h2>7-Day Easy Returns Policy</h2>
-        <p>We want you to feel confident bringing Anukool into your home. If you change your mind, we gladly accept returns under these simple conditions:</p>
-        <ul>
-          <li>The return request is submitted within <strong>7 days</strong> of delivery.</li>
-          <li>The kit remains unopened, with components in original packaging and seals intact.</li>
-          <li>Digital pattern subscriptions are delivered digitally and cannot be refunded once downloaded.</li>
-        </ul>
-
+        <h2>Returns &amp; Exchanges</h2>
+        <p>Full return and exchange details are being finalised and will be published here. If anything is wrong with your order, contact us with your order number and photos.</p>
+        <h2>Cash on Delivery</h2>
+        <p>Cash on delivery is not currently offered. Checkout uses UPI, and orders are dispatched after payment verification.</p>
         <h2>Damaged or Incomplete Shipments</h2>
-        <p>If any component is missing or damaged during transit, please email <strong>hello@anukool.in</strong> within 48 hours with a quick photo. We will immediately ship out replacement parts or a complete new kit at zero additional cost to you.</p>
-
-        <h2>Refund Processing</h2>
-        <p>Once your returned kit reaches our Jaipur facility and is verified, refunds are issued within <strong>3 to 5 business days</strong> directly to your original payment method (UPI / Bank Account / Card).</p>
+        <p>If anything arrives damaged or missing, photograph it and contact us as soon as you receive it, with your order number, so we can help.</p>
 
         <div style={{ textAlign: 'center', marginTop: 40, paddingBottom: 60 }}>
           <button className="button dark-button" onClick={onBack}>

@@ -21,9 +21,16 @@ const app = express();
 const isProduction = process.env.NODE_ENV === 'production';
 
 // --- Configuration validation (graceful startup - env vars may arrive late) ---
+// Fail closed in production: never generate a fallback session secret.
+// A generated/shared fallback would allow session forgery and silently
+// invalidates sessions on restart. Set a >=32-char SESSION_SECRET in the
+// host environment (Render/Vercel/Hetzner) before starting in production.
+if (isProduction && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32)) {
+  throw new Error('SESSION_SECRET must be set to at least 32 characters in production.');
+}
 const sessionSecret = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('base64');
 if (!process.env.SESSION_SECRET) {
-  console.warn('[prod] SESSION_SECRET not set; using generated secret (sessions will not persist across restarts). Set SESSION_SECRET in Render Dashboard → Environment.');
+  console.warn('[dev] SESSION_SECRET not set; using ephemeral generated secret for local development only.');
 }
 const origins = (process.env.FRONTEND_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
 const distDir = path.resolve(__dirname, '../../dist');

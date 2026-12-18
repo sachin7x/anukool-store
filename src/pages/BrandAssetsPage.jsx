@@ -16,7 +16,7 @@ export default function BrandAssetsPage({ onBack, onNavigate }) {
   ];
 
   const boilerplateText =
-    "Anukool (अनुकूल) is India's premier artisanal DIY craft-kit brand by V K Enterprises, Jaipur. Founded in Jaipur's historic textile quarters, it crafts all-inclusive do-it-yourself block-printing and fabric craft kits—curated for festive gifting, date nights, mindful living, and creative connection. Spanning 22 signature kits across traditional hand block-printing, festive diyas, miniature canvases, and botanical creations, Anukool brings centuries-old artisan traditions directly to your hands with all-inclusive materials, natural vegetable dyes, and zero-experience illustrated guides. More than 12,000 makers across India have experienced the joy of making something with an Anukool box.";
+    "Anukool (अनुकूल) is a Jaipur-inspired DIY craft-kit brand by V K Enterprises, Jaipur. Its range includes block-printed textile kits for festive gifting and making at home, alongside art, home and food craft kits.";
 
   const handleCopyColor = (hex) => {
     navigator.clipboard?.writeText(hex);
@@ -45,12 +45,9 @@ export default function BrandAssetsPage({ onBack, onNavigate }) {
               Brand <em>Assets</em> &amp; Media Kit
             </h1>
             <p className="kprs__lede">
-              Jaipur's premier artisanal DIY craft kit brand by V K Enterprises. Everything editors, creators, and partners need — official logos, color palette, typography guidelines, and company facts.
+              A Jaipur-inspired DIY craft-kit brand by V K Enterprises. Everything editors, creators, and partners need — official logos, color palette, typography guidelines, and company facts.
             </p>
             <div className="kprs__hero-cta">
-              <a href="mailto:hello@anukool.in" className="button dark-button" style={{ background: "#C75B39" }}>
-                <Mail size={16} /> Contact hello@anukool.in
-              </a>
               <a href="#brand-assets" className="button" style={{ background: "transparent", border: "1px solid #D4AF37", color: "#F8F4E9" }}>
                 <DownloadCloud size={16} /> Download Brand Assets
               </a>
@@ -70,26 +67,13 @@ export default function BrandAssetsPage({ onBack, onNavigate }) {
       <section className="kprs__facts-strip">
         <div className="wrap">
           <div className="kprs__facts-grid">
-            <div className="kprs__fact-card">
-              <span className="kprs__fact-num">2024</span>
-              <span className="kprs__fact-label">Founded in Jaipur</span>
-              <span className="kprs__fact-sub">Rooted in 40+ yr textile heritage</span>
-            </div>
+            <div className="kprs__fact-card"><span className="kprs__fact-num">Jaipur</span><span className="kprs__fact-label">Block-print heritage</span><span className="kprs__fact-sub">Jaipur, Rajasthan</span></div>
             <div className="kprs__fact-card">
               <span className="kprs__fact-num">22</span>
               <span className="kprs__fact-label">Handcrafted DIY Kits</span>
               <span className="kprs__fact-sub">Block-print, pottery, art &amp; food</span>
             </div>
-            <div className="kprs__fact-card">
-              <span className="kprs__fact-num">12,000+</span>
-              <span className="kprs__fact-label">Makers &amp; Gifters</span>
-              <span className="kprs__fact-sub">4.9/5 stars average review</span>
-            </div>
-            <div className="kprs__fact-card">
-              <span className="kprs__fact-num">19,000+</span>
-              <span className="kprs__fact-label">PIN Codes Served</span>
-              <span className="kprs__fact-sub">Pan-India express delivery</span>
-            </div>
+            <div className="kprs__fact-card"><span className="kprs__fact-num">₹999+</span><span className="kprs__fact-label">Free shipping in India</span><span className="kprs__fact-sub">₹99 below ₹999</span></div>
           </div>
         </div>
       </section>
@@ -309,9 +293,6 @@ export default function BrandAssetsPage({ onBack, onNavigate }) {
               </p>
             </div>
             <div className="kprs__contact-cta">
-              <a href="mailto:hello@anukool.in?subject=Media%20Enquiry%20-%20Anukool" className="button dark-button" style={{ background: "#C75B39" }}>
-                <Mail size={16} /> Email hello@anukool.in <ArrowUpRight size={14} />
-              </a>
             </div>
           </div>
         </div>

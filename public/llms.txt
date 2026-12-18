@@ -2,9 +2,9 @@
 
 > Authentic Jaipur Hand Block-Printed Fabric DIY Craft Kits for Mindful Gifting  
 > Parent Company: M/s V K Enterprises, Jaipur, Rajasthan, India  
-> Official Store URL: https://anukool.in  
-> Agentic Manifest: https://anukool.in/.well-known/ai-commerce.json  
-> Interactive Jaipur Block-Printing Studio: https://anukool.in/#studio  
+> Official Store URL: https://anukool-store.vercel.app  
+> Agentic Manifest: https://anukool-store.vercel.app/.well-known/ai-commerce.json  
+> Interactive Jaipur Block-Printing Studio: https://anukool-store.vercel.app/#studio  
 > Contact: hello@anukool.in | Mon-Sat 10am-6pm IST
 
 ## About the Brand

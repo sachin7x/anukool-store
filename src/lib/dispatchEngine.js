@@ -10,8 +10,8 @@ export const CARRIERS = [
   { id: 'dtdc', name: 'DTDC Priority', codePrefix: 'DT', trackingUrlBase: 'https://www.dtdc.in/tracking/' }
 ];
 
-export const VK_ENTERPRISES_GSTIN = '08AABCV1234F1Z8';
-export const VK_ENTERPRISES_ADDRESS = 'V K Enterprises, Textile Quarters, Sanganer, Jaipur, Rajasthan - 302029';
+export const VK_ENTERPRISES_GSTIN = '[CONFIRM: GSTIN]';
+export const VK_ENTERPRISES_ADDRESS = 'V K Enterprises, Jaipur, Rajasthan';
 
 /**
  * Generates an authentic courier consignment & AWB tracking record.
@@ -80,7 +80,7 @@ Your handmade Anukool craft kit has been packed with love at V K Enterprises, Ja
 ${trackingUrl || `https://anukool.in/#order/${orderId}`}
 
 ✨ *Need Help?*
-Reply to this message or email hello@anukool.in. Happy crafting!
+Reply to this message if you need help. Happy crafting!
 — Anukool Team, Jaipur`;
 
   const encodedMessage = encodeURIComponent(messageText);

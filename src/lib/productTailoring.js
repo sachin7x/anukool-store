@@ -17,8 +17,6 @@ export const MASTER_CATALOG = [
     "price": 699,
     "mrp": 999,
     "currency": "INR",
-    "rating": 4.9,
-    "reviewsCount": 142,
     "emoji": "🪔",
     "image": "/anukool-assets/1_443e4d06-c435-4199-befb-2892b9cfb4a8.png",
     "images": [
@@ -60,8 +58,6 @@ export const MASTER_CATALOG = [
     "price": 599,
     "mrp": 849,
     "currency": "INR",
-    "rating": 4.8,
-    "reviewsCount": 98,
     "emoji": "🧵",
     "image": "/images/products/rakhi-kit-1.jpg",
     "images": [
@@ -101,8 +97,6 @@ export const MASTER_CATALOG = [
     "price": 799,
     "mrp": 1199,
     "currency": "INR",
-    "rating": 4.9,
-    "reviewsCount": 164,
     "emoji": "📓",
     "image": "/images/products/gratitude-kit-1.jpg",
     "images": [
@@ -143,8 +137,6 @@ export const MASTER_CATALOG = [
     "price": 699,
     "mrp": 999,
     "currency": "INR",
-    "rating": 4.7,
-    "reviewsCount": 76,
     "emoji": "💕",
     "image": "/images/products/wedding-kit-1.jpg",
     "images": [
@@ -185,8 +177,6 @@ export const MASTER_CATALOG = [
     "price": 749,
     "mrp": 1049,
     "currency": "INR",
-    "rating": 4.8,
-    "reviewsCount": 88,
     "emoji": "🎁",
     "image": "/images/products/festival-kit-1.jpg",
     "images": [
@@ -226,8 +216,6 @@ export const MASTER_CATALOG = [
     "price": 649,
     "mrp": 899,
     "currency": "INR",
-    "rating": 4.8,
-    "reviewsCount": 64,
     "emoji": "🏡",
     "image": "/images/products/wedding-kit-2.jpg",
     "images": [
@@ -267,8 +255,6 @@ export const MASTER_CATALOG = [
     "price": 199,
     "mrp": 299,
     "currency": "INR",
-    "rating": 4.6,
-    "reviewsCount": 112,
     "emoji": "🖥️",
     "image": "/images/product1.png",
     "images": [
@@ -305,8 +291,6 @@ export const MASTER_CATALOG = [
     "price": 299,
     "mrp": 449,
     "currency": "INR",
-    "rating": 4.7,
-    "reviewsCount": 83,
     "emoji": "🔄",
     "image": "/images/products/diwali-kit-2.jpg",
     "images": [
@@ -345,8 +329,6 @@ export const MASTER_CATALOG = [
     "price": 899,
     "mrp": 1299,
     "currency": "INR",
-    "rating": 4.9,
-    "reviewsCount": 52,
     "emoji": "🎨",
     "image": "/images/products/festival-kit-2.jpg",
     "images": [
@@ -385,8 +367,6 @@ export const MASTER_CATALOG = [
     "price": 599,
     "mrp": 899,
     "currency": "INR",
-    "rating": 4.8,
-    "reviewsCount": 94,
     "emoji": "📦",
     "image": "/images/product2.png",
     "images": [
@@ -424,8 +404,6 @@ export const MASTER_CATALOG = [
     "price": 499,
     "mrp": 699,
     "currency": "INR",
-    "rating": 4.8,
-    "reviewsCount": 71,
     "emoji": "🖼️",
     "image": "/anukool-assets/1_89c38a9b-e776-49f1-81c4-98775601e9be.png",
     "images": [
@@ -462,8 +440,6 @@ export const MASTER_CATALOG = [
     "price": 999,
     "mrp": 1399,
     "currency": "INR",
-    "rating": 4.9,
-    "reviewsCount": 86,
     "emoji": "🏮",
     "image": "/anukool-assets/1_7efc72d0-9cd2-419f-87e0-b70898ce994d.png",
     "images": [
@@ -501,8 +477,6 @@ export const MASTER_CATALOG = [
     "price": 1999,
     "mrp": 2699,
     "currency": "INR",
-    "rating": 4.8,
-    "reviewsCount": 43,
     "emoji": "🏺",
     "image": "/anukool-assets/1_c534a052-cbca-4ca1-9001-271bfea19354.jpg",
     "images": [
@@ -539,8 +513,6 @@ export const MASTER_CATALOG = [
     "price": 1299,
     "mrp": 1799,
     "currency": "INR",
-    "rating": 4.9,
-    "reviewsCount": 57,
     "emoji": "🌸",
     "image": "/anukool-assets/1_9dd6693e-6528-4ff3-8faf-0a0551c90893.png",
     "images": [
@@ -578,8 +550,6 @@ export const MASTER_CATALOG = [
     "price": 2499,
     "mrp": 3299,
     "currency": "INR",
-    "rating": 4.8,
-    "reviewsCount": 48,
     "emoji": "🍭",
     "image": "/anukool-assets/1_165a2177-216d-4196-9960-e46e329eb3a6.png",
     "images": [
@@ -617,8 +587,6 @@ export const MASTER_CATALOG = [
     "price": 1499,
     "mrp": 1999,
     "currency": "INR",
-    "rating": 4.9,
-    "reviewsCount": 67,
     "emoji": "🪴",
     "image": "/anukool-assets/Homepage-diy-station-3.jpg",
     "images": [
@@ -656,8 +624,6 @@ export const MASTER_CATALOG = [
     "price": 999,
     "mrp": 1399,
     "currency": "INR",
-    "rating": 4.7,
-    "reviewsCount": 49,
     "emoji": "🌿",
     "image": "/anukool-assets/Homepage-diy-station-1.jpg",
     "images": [
@@ -694,8 +660,6 @@ export const MASTER_CATALOG = [
     "price": 1199,
     "mrp": 1599,
     "currency": "INR",
-    "rating": 4.8,
-    "reviewsCount": 37,
     "emoji": "🧲",
     "image": "/anukool-assets/Homepage-diy-station-4.jpg",
     "images": [
@@ -732,8 +696,6 @@ export const MASTER_CATALOG = [
     "price": 3999,
     "mrp": 4999,
     "currency": "INR",
-    "rating": 4.9,
-    "reviewsCount": 28,
     "emoji": "🧴",
     "image": "/anukool-assets/1_f9aff231-fa53-4683-9b31-c526813f6782.png",
     "images": [
@@ -771,8 +733,6 @@ export const MASTER_CATALOG = [
     "price": 549,
     "mrp": 749,
     "currency": "INR",
-    "rating": 4.8,
-    "reviewsCount": 89,
     "emoji": "🌱",
     "image": "/anukool-assets/Homepage-diy-station-5.jpg",
     "images": [
@@ -809,8 +769,6 @@ export const MASTER_CATALOG = [
     "price": 1199,
     "mrp": 1599,
     "currency": "INR",
-    "rating": 4.9,
-    "reviewsCount": 61,
     "emoji": "👜",
     "image": "/anukool-assets/1_e5a77f72-e00a-49e4-91e0-ed76eb649855.png",
     "images": [
@@ -847,8 +805,6 @@ export const MASTER_CATALOG = [
     "price": 1750,
     "mrp": 2299,
     "currency": "INR",
-    "rating": 4.7,
-    "reviewsCount": 44,
     "emoji": "🍧",
     "image": "/anukool-assets/1_132ee380-6b14-4842-8257-2ca5f843e4a6.png",
     "images": [

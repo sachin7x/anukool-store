@@ -3,14 +3,14 @@
  * Provides offline shell caching and asset pre-caching for mobile installability.
  */
 
-const CACHE_NAME = 'anukool-v1';
+const CACHE_NAME = 'anukool-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/anukool-favicon.svg',
   '/anukool-hero.svg',
-  '/anukool-logo-primary.svg',
+  '/anukool-logo.svg',
   '/anukool-logo-reversed.svg'
 ];
 
@@ -62,8 +62,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // For HTML navigation, network first with cache fallback
+  // HTML navigation: network first. Unknown paths must keep their real
+  // 404 response; only the root shell falls back to cache when offline.
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request).then((cached) => cached || caches.match('/')))
+    fetch(event.request).catch(() => {
+      if (url.pathname === '/' || url.pathname === '/index.html') return caches.match('/');
+      return caches.match(event.request);
+    })
   );
 });
