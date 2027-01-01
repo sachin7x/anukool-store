@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import {
   LayoutDashboard, Package, ShoppingCart, Users, Settings,
   LogOut, Plus, Pencil, Trash2, Eye, ExternalLink, ImagePlus, Save, Search, TrendingUp, MoreHorizontal,
-  ArrowUpRight, Menu, Truck, MessageSquare, QrCode, Check, ShieldCheck
+  ArrowUpRight, Menu, Truck, MessageSquare, QrCode, Check, ShieldCheck, TicketPercent
 } from "lucide-react";
 import { money, adminStatusLabel } from "../lib/utils";
 import DispatchCenterModal from "../components/DispatchCenterModal";
@@ -84,6 +84,7 @@ function AdminDashboard({
     { name: 'Overview', icon: LayoutDashboard },
     { name: 'Products', icon: Package },
     { name: 'Orders', icon: ShoppingCart },
+    { name: 'Coupons', icon: TicketPercent },
     { name: 'Dispatch Hub', icon: Truck },
     { name: 'Customers', icon: Users },
     { name: 'Settings', icon: Settings }
@@ -415,6 +416,8 @@ function AdminDashboard({
             </>
           )}
 
+          {tab === 'Coupons' && <CouponsPanel backendReady={backendReady} />}
+
           {tab === 'Orders' && (
             <>
               <div className="admin-title-row">
@@ -745,6 +748,150 @@ function AdminDashboard({
         />
       )}
     </div>
+  );
+}
+
+const API_BASE = import.meta.env.VITE_API_URL || '';
+async function adminApi(path, options = {}) {
+  const headers = { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) };
+  const response = await fetch(`${API_BASE}${path}`, { credentials: 'include', ...options, headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+  return data;
+}
+async function adminWrite(path, method, body) {
+  const csrf = await adminApi('/api/csrf');
+  return adminApi(path, { method, headers: { 'x-csrf-token': csrf.csrfToken }, body: JSON.stringify(body) });
+}
+
+function CouponsPanel({ backendReady }) {
+  const [coupons, setCoupons] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({ code: '', discountType: 'percent', discountValue: '', minSubtotal: '', maxUses: '', expiresAt: '' });
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    try {
+      const result = await adminApi('/api/admin/coupons');
+      setCoupons(result.coupons || []);
+      setError('');
+    } catch (e) { setError(e.message); }
+    finally { setLoading(false); }
+  }
+  React.useEffect(() => { if (backendReady) load(); else setLoading(false); }, [backendReady]);
+
+  async function createCoupon(e) {
+    e.preventDefault();
+    setBusy(true); setError('');
+    try {
+      await adminWrite('/api/admin/coupons', 'POST', {
+        code: form.code,
+        discountType: form.discountType,
+        discountValue: Number(form.discountValue),
+        minSubtotal: form.minSubtotal === '' ? 0 : Number(form.minSubtotal),
+        maxUses: form.maxUses === '' ? null : Number(form.maxUses),
+        expiresAt: form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
+      });
+      setForm({ code: '', discountType: 'percent', discountValue: '', minSubtotal: '', maxUses: '', expiresAt: '' });
+      await load();
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
+  async function toggleCoupon(c) {
+    try {
+      await adminWrite(`/api/admin/coupons/${c.id}`, 'PATCH', { active: !c.active });
+      await load();
+    } catch (err) { setError(err.message); }
+  }
+
+  if (!backendReady) {
+    return <div className="admin-panel" style={{ padding: 24 }}><p>Coupons require the admin backend — not connected on this deployment.</p></div>;
+  }
+
+  return (
+    <>
+      <div className="admin-title-row">
+        <div>
+          <div className="eyebrow muted">PROMOTIONS</div>
+          <h1>Coupons <span>({coupons.length})</span></h1>
+          <p>Discount codes customers can apply at checkout.</p>
+        </div>
+      </div>
+
+      <div className="admin-panel product-admin-panel">
+        <form className="product-editor" onSubmit={createCoupon}>
+          <div className="panel-heading">
+            <div>
+              <h2>Create Coupon</h2>
+              <p>Codes are case-insensitive and single-use-limit aware</p>
+            </div>
+          </div>
+          <div className="editor-grid">
+            <label className="form-field">Code
+              <input required minLength={3} maxLength={40} value={form.code} onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="DIWALI100" style={{ textTransform: 'uppercase' }}/>
+            </label>
+            <label className="form-field">Type
+              <select value={form.discountType} onChange={e => setForm({ ...form, discountType: e.target.value })}>
+                <option value="percent">Percent off</option>
+                <option value="fixed">Fixed ₹ off</option>
+              </select>
+            </label>
+            <label className="form-field">{form.discountType === 'percent' ? 'Percent (1–100)' : 'Amount (₹)'}
+              <input required type="number" min="1" max={form.discountType === 'percent' ? 100 : 1000000} value={form.discountValue} onChange={e => setForm({ ...form, discountValue: e.target.value })} placeholder={form.discountType === 'percent' ? '10' : '500'}/>
+            </label>
+            <label className="form-field">Min order (₹, optional)
+              <input type="number" min="0" value={form.minSubtotal} onChange={e => setForm({ ...form, minSubtotal: e.target.value })} placeholder="0"/>
+            </label>
+            <label className="form-field">Max uses (optional)
+              <input type="number" min="1" value={form.maxUses} onChange={e => setForm({ ...form, maxUses: e.target.value })} placeholder="Unlimited"/>
+            </label>
+            <label className="form-field">Expires (optional)
+              <input type="datetime-local" value={form.expiresAt} onChange={e => setForm({ ...form, expiresAt: e.target.value })}/>
+            </label>
+          </div>
+          <div className="editor-actions">
+            <button type="submit" className="button dark-button" disabled={busy}>
+              <Save size={15}/> {busy ? 'CREATING…' : 'CREATE COUPON'}
+            </button>
+          </div>
+        </form>
+
+        {error && <p className="checkout-error" role="alert" style={{ padding: '0 4px' }}>{error}</p>}
+
+        <div className="table-scroll">
+          <table className="products-table">
+            <thead>
+              <tr><th>CODE</th><th>DISCOUNT</th><th>MIN ORDER</th><th>USED</th><th>EXPIRES</th><th>STATUS</th><th>ACTIONS</th></tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={7}>Loading…</td></tr>
+              ) : coupons.length === 0 ? (
+                <tr><td colSpan={7}>No coupons yet — create one above.</td></tr>
+              ) : coupons.map(c => (
+                <tr key={c.id}>
+                  <td><strong>{c.code}</strong></td>
+                  <td>{c.discountType === 'percent' ? `${c.discountValue}%` : money(c.discountValue)}</td>
+                  <td>{c.minSubtotal > 0 ? money(c.minSubtotal) : '—'}</td>
+                  <td>{c.usedCount}{c.maxUses ? ` / ${c.maxUses}` : ''}</td>
+                  <td>{c.expiresAt ? new Date(c.expiresAt).toLocaleDateString('en-IN') : 'Never'}</td>
+                  <td><span className={c.active ? 'stock-good' : 'stock-low'}>{c.active ? 'Active' : 'Disabled'}</span></td>
+                  <td>
+                    <div className="row-actions">
+                      <button type="button" onClick={() => toggleCoupon(c)} title={c.active ? 'Disable coupon' : 'Enable coupon'}>
+                        {c.active ? 'Disable' : 'Enable'}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
   );
 }
 

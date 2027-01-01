@@ -181,3 +181,11 @@ All 26 tests pass, including:
 - Verified E2E on scratch Postgres (anukool_test): coupon validate/apply/release, bad-coupon 400, stock restore, admin coupon CRUD, Razorpay verify-payment → paid + email hook fired, admin ship → dispatch email fired, Stripe webhook HMAC verify + session.completed → captured.
 - `npm test` exit 0 (38 frontend + 10 backend incl. new coupon unit tests); `vite build` exit 0.
 - Env needed in production: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY, EMAIL_FROM (all optional — features disable gracefully).
+
+## 2026-01-01 (3) — Devin: admin coupon UI + ship
+- Agent: Devin (swe-2-flash-medium)
+- Added self-contained `CouponsPanel` in AdminSection.jsx: create coupon form (percent/fixed, min order, max uses, expiry), usage table, enable/disable toggle; new 'Coupons' admin tab (TicketPercent icon). Talks to existing /api/admin/coupons + /api/csrf.
+- Self-audit fixes committed earlier: safeCoupon unit normalization (paise vs rupees), email_sent_at only on real send.
+- Verified: `npm test` exit 0 (38 frontend + 10 backend), `vite build` exit 0 (2.97s).
+- Decision (Sachin sir): "yes" = build admin coupon UI AND push commits.
+- Pushed: 6ba2bfb (commerce engine), beeb9cc (audit fixes), + this commit — main synced to origin/main.
