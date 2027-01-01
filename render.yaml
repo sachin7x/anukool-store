@@ -41,8 +41,25 @@ services:
         value: https://anukool-store.onrender.com
       - key: VITE_RAZORPAY_KEY_ID
         sync: false
-      # NODE_ENV=production is intentionally NOT set here (it skips devDeps during build).
-      # Set it at runtime via Render Dashboard → Environment → Variables after first deploy.
+      # Stripe (international cards) — optional; Stripe tab hides until set
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      # Transactional email via Resend — optional; logs-and-skips until set
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      # First-deploy admin + catalog seeding (run once via Render Shell: npm run db:bootstrap)
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Safe to set in blueprint: build uses `npm install --include=dev`,
+      # so devDependencies (vite) are still installed for `npm run build`.
+      - key: NODE_ENV
+        value: production
 
 databases:
   - name: anukool-pg

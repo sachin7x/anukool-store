@@ -189,3 +189,11 @@ All 26 tests pass, including:
 - Verified: `npm test` exit 0 (38 frontend + 10 backend), `vite build` exit 0 (2.97s).
 - Decision (Sachin sir): "yes" = build admin coupon UI AND push commits.
 - Pushed: 6ba2bfb (commerce engine), beeb9cc (audit fixes), + this commit — main synced to origin/main.
+
+## 2026-01-01 (4) — Devin: production deploy readiness
+- Agent: Devin (swe-2-flash-medium)
+- render.yaml: added STRIPE_SECRET_KEY/STRIPE_WEBHOOK_SECRET/RESEND_API_KEY/EMAIL_FROM/ADMIN_EMAIL/ADMIN_PASSWORD (sync:false), NODE_ENV=production (safe — build uses --include=dev).
+- server/package.json: added `db:bootstrap` (migrate + seed-admin + seed-products) for one-time first deploy.
+- DEPLOY_RENDER.md rewritten: full env var table (required vs optional), first-boot seed step, webhook setup, custom domain, free-tier caveats.
+- Verified: render.yaml parses, `npm test` exit 0 (38+10), `npm run build` exit 0.
+- Remaining (owner actions): push commit, Render Blueprint import, env vars, db:bootstrap once, webhook secrets.
