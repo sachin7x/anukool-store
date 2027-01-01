@@ -165,3 +165,10 @@ All 26 tests pass, including:
   purchase-locked everywhere, shopper-visible [CONFIRM] removed (one footer notice line).
 - Build OK, tests 43/43. Deployed Vercel production dpl_EjHpUeWPP4omYeh8DSEaC2GV5M3b READY.
 - No GitHub push (owner instruction), no price changes (List A/B pending), Medusa host held.
+
+## 2026-01-01 — Devin session: green-gate restore + ship
+- Agent: Devin (swe-2-flash-medium)
+- Restored verification gates: `npm install` in root (missing `qrcode`) and `server/` (missing dotenv/pg/razorpay/etc.), fresh `vite build` (stale `dist/` caused catalog-integrity asset failure).
+- Verified: `npm test` exit 0 — frontend suite pass + backend 10/10; `vite build` exit 0 (5.05s).
+- Decision (Sachin sir): scope = push + verify, ship it. List A catalog alignment (7188fa7) pushed to origin/main.
+- Still open (owner items): Vercel env vars / Razorpay live keys, Medusa host spend decision, anukool-next scaffold parked.
