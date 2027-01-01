@@ -1,6 +1,80 @@
 import React, { useState } from "react";
-import { Mail, MapPin, Clock, ArrowUpRight, Check } from "lucide-react";
+import { Mail, MapPin, Clock, ArrowUpRight, Check, PackageSearch } from "lucide-react";
 import { AnukoolPageHeader, AnukoolPageFooter } from "../components/AnukoolLayout";
+import { money } from "../lib/utils";
+
+const API_BASE = import.meta.env.VITE_API_URL || '';
+
+async function api(path, options = {}) {
+  const headers = { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) };
+  const response = await fetch(`${API_BASE}${path}`, { credentials: 'include', ...options, headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+  return data;
+}
+
+function OrderLookup() {
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [orders, setOrders] = useState(null);
+
+  async function lookup(e) {
+    e.preventDefault();
+    setBusy(true); setError(''); setOrders(null);
+    try {
+      const csrf = await api('/api/csrf');
+      const result = await api('/api/orders/lookup', {
+        method: 'POST',
+        headers: { 'x-csrf-token': csrf.csrfToken },
+        body: JSON.stringify({ email, phone })
+      });
+      setOrders(result.orders || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div style={{ marginTop: 28, background: '#fff', padding: 22, borderRadius: 16, border: '1px solid #e7ded2' }}>
+      <strong style={{ display: 'block', marginBottom: 6, color: '#2E3A8A', fontSize: 13, letterSpacing: '0.5px' }}>
+        <PackageSearch size={15} style={{ verticalAlign: '-2px', marginRight: 6 }}/>TRACK YOUR ORDER
+      </strong>
+      <p style={{ fontSize: 12, color: '#6b6257', margin: '0 0 12px' }}>
+        Enter the email and phone number used at checkout.
+      </p>
+      <form onSubmit={lookup}>
+        <div className="checkout-two">
+          <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" aria-label="Order email"/>
+          <input required minLength={8} value={phone} onChange={e => setPhone(e.target.value)} placeholder="Phone" aria-label="Order phone"/>
+        </div>
+        <button className="button" type="submit" disabled={busy} style={{ marginTop: 10, padding: '8px 16px', fontSize: 12 }}>
+          {busy ? 'SEARCHING…' : 'FIND MY ORDERS'}
+        </button>
+      </form>
+      {error && <p role="alert" style={{ color: '#b3261e', fontSize: 12, marginTop: 10 }}>{error}</p>}
+      {orders && (
+        <div style={{ marginTop: 14 }}>
+          {orders.length === 0 && <p style={{ fontSize: 13, color: '#4a4238' }}>No orders found.</p>}
+          {orders.map(o => (
+            <div key={o.id} style={{ borderTop: '1px solid #eee6d8', padding: '10px 0', fontSize: 13 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
+                <strong>{o.orderNumber}</strong>
+                <span style={{ color: o.status === 'shipped' || o.status === 'completed' ? '#1a7f37' : '#2E3A8A', fontWeight: 700, textTransform: 'uppercase', fontSize: 11 }}>{o.status.replace(/_/g, ' ')}</span>
+              </div>
+              <div style={{ color: '#6b6257', fontSize: 12 }}>
+                {new Date(o.createdAt).toLocaleDateString('en-IN')} · {o.items?.length || 0} item(s) · {money(o.total)}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function ContactPage({ onBack, onNavigate }) {
   const [form, setForm] = useState({ name: '', email: '', phone: '', subject: 'General Enquiry', message: '' });
@@ -41,6 +115,8 @@ function ContactPage({ onBack, onNavigate }) {
                 Planning festival gifts for your team or clients? Tell us the occasion and quantity and we will confirm options and pricing for your order.
               </span>
             </div>
+
+            <OrderLookup />
           </div>
 
           <div className="contact-form-card">

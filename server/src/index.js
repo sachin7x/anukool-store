@@ -8,8 +8,10 @@ import rateLimit from 'express-rate-limit';
 import { pool } from './lib/db.js';
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
-import checkoutRoutes, { handleRazorpayWebhook } from './routes/checkout.js';
+import checkoutRoutes, { handleRazorpayWebhook, handleStripeWebhook } from './routes/checkout.js';
 import orderRoutes from './routes/orders.js';
+import couponRoutes from './routes/coupons.js';
+import orderLookupRoutes from './routes/orderLookup.js';
 import { csrfToken, verifyCsrf } from './middleware/security.js';
 
 const app=express();const isProduction=process.env.NODE_ENV==='production';
@@ -20,6 +22,7 @@ app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'}}));
 app.use(cors({origin(origin,cb){if(!origin||origins.includes(origin))return cb(null,true);return cb(new Error('Origin not allowed by CORS.'));},credentials:true,methods:['GET','POST','PATCH','DELETE','OPTIONS'],allowedHeaders:['Content-Type','X-CSRF-Token']}));
 // Razorpay needs the unmodified bytes to validate its HMAC signature.
 app.post('/api/payments/razorpay-webhook',express.raw({type:'application/json',limit:'1mb'}),handleRazorpayWebhook);
+app.post('/api/payments/stripe-webhook',express.raw({type:'application/json',limit:'1mb'}),handleStripeWebhook);
 app.use(express.json({limit:'100kb'}));
 const PgStore=connectPgSimple(session);
 app.use(session({name:'mg.sid',store:new PgStore({pool,tableName:'user_sessions',createTableIfMissing:true}),secret:process.env.SESSION_SECRET,resave:false,saveUninitialized:false,rolling:true,cookie:{httpOnly:true,secure:isProduction,sameSite:'strict',maxAge:8*60*60*1000,path:'/'}}));
@@ -31,7 +34,9 @@ app.use('/api/auth',rateLimit({windowMs:15*60*1000,limit:10,skipSuccessfulReques
 app.use('/api/auth',authRoutes);
 app.use('/api/products',productRoutes);
 app.use('/api/checkout',checkoutRoutes);
+app.use('/api/orders',orderLookupRoutes);
 app.use('/api/admin/orders',orderRoutes);
+app.use('/api/admin/coupons',couponRoutes);
 app.use((req,res)=>res.status(404).json({error:'Not found.'}));
 app.use((err,req,res,next)=>{console.error(err);if(res.headersSent)return next(err);const status=err.status||500;res.status(status).json({error:status>=500?'Internal server error.':err.message||'Request failed.'});});
 const port=Number(process.env.PORT||4000);const server=app.listen(port,()=>console.log(`MakeGood API listening on :${port}`));

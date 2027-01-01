@@ -7,8 +7,10 @@ import rateLimit from 'express-rate-limit';
 import { pool } from './lib/db.js';
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
-import checkoutRoutes, { handleRazorpayWebhook } from './routes/checkout.js';
+import checkoutRoutes, { handleRazorpayWebhook, handleStripeWebhook } from './routes/checkout.js';
 import orderRoutes from './routes/orders.js';
+import couponRoutes from './routes/coupons.js';
+import orderLookupRoutes from './routes/orderLookup.js';
 import { csrfToken, verifyCsrf } from './middleware/security.js';
 import path from 'node:path';
 import process from 'node:process';
@@ -57,6 +59,7 @@ app.use(cors({
 
 // --- Razorpay webhook (must use raw body) ---
 app.post('/api/payments/razorpay-webhook', express.raw({ type: 'application/json', limit: '1mb' }), handleRazorpayWebhook);
+app.post('/api/payments/stripe-webhook', express.raw({ type: 'application/json', limit: '1mb' }), handleStripeWebhook);
 
 // --- Body parsing ---
 app.use(express.json({ limit: '100kb' }));
@@ -115,7 +118,9 @@ app.use('/api/auth', authRoutes_);
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/checkout', checkoutRoutes);
+app.use('/api/orders', orderLookupRoutes);
 app.use('/api/admin/orders', orderRoutes);
+app.use('/api/admin/coupons', couponRoutes);
 
 // --- Static frontend (must come after API routes) ---
 if (isProduction) {

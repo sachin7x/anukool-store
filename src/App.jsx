@@ -6,7 +6,7 @@ import {
   ShieldCheck, Gift, Sprout, Paintbrush, Coffee, LogOut, ExternalLink,
   CircleHelp, TrendingUp, MoreHorizontal, ImagePlus, Save, Mail, MapPin,
   Clock, HelpCircle, FileText, ArrowLeft, Star, Share2, Play, Pause, Volume2, VolumeX,
-  QrCode, Printer, MessageSquare, Download, CreditCard
+  QrCode, Printer, MessageSquare, Download, CreditCard, Globe
 } from "lucide-react";
 import { money, readStore, adminStatusLabel } from "./lib/utils";
 import { runViewTransition } from "./lib/viewTransitions";
@@ -555,6 +555,9 @@ function App() {
   const [checkoutError, setCheckoutError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('upi');
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponMsg, setCouponMsg] = useState('');
   const [upiQrSvg, setUpiQrSvg] = useState('');
   const [showInvoice, setShowInvoice] = useState(false);
   const [showDispatchModal, setShowDispatchModal] = useState(false);
@@ -585,6 +588,8 @@ function App() {
     return { key, product: products.find(p => p.id === Number(id)), qty, variant: variant || null, personalization };
   }).filter(x => x.product);
   const subtotal = cartItems.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+  const discountAmount = appliedCoupon?.discount || 0;
+  const payableTotal = Math.max(0, subtotal + (subtotal >= 999 ? 0 : 99) - discountAmount);
   const revenue = orders.reduce((sum, order) => sum + (order.total || 0), 0);
 
   // Scroll restoration: every in-app page/product change starts at the top.
@@ -708,6 +713,22 @@ function App() {
   useEffect(() => { localStorage.setItem('ank_cart', JSON.stringify(cart)); }, [cart]);
   useEffect(() => { localStorage.setItem('ank_wishlist', JSON.stringify(wishlisted)); }, [wishlisted]);
   useEffect(() => { localStorage.setItem('ank_orders', JSON.stringify(orders)); }, [orders]);
+
+  // Stripe Checkout return: /?stripe_session_id=cs_... — verify payment, then clean URL.
+  useEffect(() => {
+    if (!backendReady) return;
+    const params = new URLSearchParams(window.location.search);
+    const sid = params.get('stripe_session_id');
+    const cancelled = params.get('checkout') === 'cancelled';
+    if (!sid && !cancelled) return;
+    if (cancelled) notify('Card payment was cancelled — your bag is still here.');
+    if (sid) {
+      api(`/api/checkout/verify-stripe?session_id=${encodeURIComponent(sid)}`)
+        .then(r => { if (r.paid) notify(`Payment received for order ${r.orderNumber || ''} — thank you!`); })
+        .catch(() => notify('We could not confirm your card payment yet — check "Track order" shortly.'));
+    }
+    window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+  }, [backendReady]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(''), 2500);
@@ -735,7 +756,7 @@ function App() {
   useEffect(() => {
     if (checkoutOpen) {
       const cfg = getPaymentConfig();
-      const grandTotal = subtotal + (subtotal >= 999 ? 0 : 99);
+      const grandTotal = payableTotal;
       const upiUrl = buildUpiUrl({
         pa: cfg.upiVpa || DEFAULT_VPA,
         pn: cfg.merchantName || 'Anukool Jaipur',
@@ -745,7 +766,7 @@ function App() {
       });
       generateUpiQrSvg(upiUrl).then(svg => setUpiQrSvg(svg));
     }
-  }, [checkoutOpen, subtotal]);
+  }, [checkoutOpen, payableTotal]);
 
   const categories = ['All', 'Gifting & Fabric', 'Art & Craft', 'Food', 'Home Decor', 'Gardening'];
   const filteredProducts = useMemo(() => {
@@ -761,6 +782,28 @@ function App() {
   }, [products, category, query, priceRange, sort]);
 
   function notify(message) { setToast(message); }
+
+  async function applyCoupon() {
+    const code = couponInput.trim();
+    if (!code) { setCouponMsg('Enter a coupon code first.'); return; }
+    setCouponMsg('Checking…');
+    try {
+      const result = await api('/api/checkout/validate-coupon', {
+        method: 'POST',
+        headers: { 'x-csrf-token': csrfToken },
+        body: JSON.stringify({ code, subtotal: Math.round(subtotal * 100) })
+      });
+      if (result.valid) {
+        setAppliedCoupon({ code: result.code, discount: result.discount });
+        setCouponMsg(`✓ ${result.code} applied — you save ${money(result.discount)}.`);
+      } else {
+        setAppliedCoupon(null);
+        setCouponMsg(result.error || 'Coupon not valid.');
+      }
+    } catch (err) {
+      setCouponMsg(err.message);
+    }
+  }
   function cartKey(id, opts = {}) { return `${id}::${opts.variant || ''}::${opts.personalization || ''}`; }
   function addToCart(id, quantity = 1, opts = {}) {
     const product = products.find(p => p.id === id);
@@ -796,7 +839,7 @@ function App() {
     setCheckoutError('');
 
     const orderNum = `ANK-${Math.floor(100000 + Math.random() * 900000)}`;
-    const totalAmount = subtotal + (subtotal >= 999 ? 0 : 99);
+    const totalAmount = payableTotal;
     const consignment = generateConsignmentRecord(orderNum, customer.postalCode || '302001');
 
     if (paymentMethod === 'upi' || !backendReady) {
@@ -832,8 +875,17 @@ function App() {
       const created = await api('/api/checkout/create-order', {
         method: 'POST',
         headers: { 'x-csrf-token': csrfToken },
-        body: JSON.stringify({ items: cartItems.map(i => ({ productId: i.product.id, quantity: i.qty })), customer })
+        body: JSON.stringify({
+          items: cartItems.map(i => ({ productId: i.product.id, quantity: i.qty })),
+          customer,
+          couponCode: appliedCoupon?.code || undefined,
+          paymentMethod: paymentMethod === 'stripe' ? 'stripe' : 'razorpay'
+        })
       });
+      if (created.payment === 'stripe' && created.checkoutUrl) {
+        window.location.href = created.checkoutUrl;
+        return;
+      }
       const scriptLoaded = await new Promise((resolve) => {
         if (window.Razorpay) return resolve(true);
         const script = document.createElement('script');
@@ -1482,7 +1534,36 @@ function App() {
                     <CreditCard size={18} />
                     <span>Card / NetBanking / Razorpay</span>
                   </button>
+                  <button
+                    type="button"
+                    className={`payment-tab-btn ${paymentMethod === 'stripe' ? 'active' : ''}`}
+                    onClick={() => setPaymentMethod('stripe')}
+                  >
+                    <Globe size={18} />
+                    <span>International Card (Stripe)</span>
+                  </button>
                 </div>
+              </div>
+
+              {/* Coupon code */}
+              <div style={{ margin: '10px 0 4px' }}>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 800, color: '#2E3A8A', letterSpacing: '0.8px', marginBottom: 8 }}>
+                  COUPON CODE
+                </label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    value={couponInput}
+                    onChange={e => { setCouponInput(e.target.value.toUpperCase()); setCouponMsg(''); }}
+                    placeholder="e.g. DIWALI100"
+                    style={{ flex: 1, textTransform: 'uppercase' }}
+                    aria-label="Coupon code"
+                  />
+                  <button type="button" className="button" onClick={applyCoupon} disabled={!couponInput.trim()} style={{ padding: '8px 14px', fontSize: 12 }}>
+                    APPLY
+                  </button>
+                </div>
+                {couponMsg && <small role="status" style={{ display: 'block', marginTop: 4, color: couponMsg.startsWith('✓') ? '#1a7f37' : '#b3261e' }}>{couponMsg}</small>}
+                {appliedCoupon && <button type="button" onClick={() => { setAppliedCoupon(null); setCouponInput(''); setCouponMsg(''); }} style={{ background: 'none', border: 'none', color: '#2E3A8A', fontSize: 11, cursor: 'pointer', padding: 0, marginTop: 2 }}>Remove {appliedCoupon.code}</button>}
               </div>
 
               {paymentMethod === 'upi' && (
@@ -1502,7 +1583,7 @@ function App() {
                     href={buildUpiUrl({
                       pa: getPaymentConfig().upiVpa || DEFAULT_VPA,
                       pn: getPaymentConfig().merchantName || 'Anukool Jaipur',
-                      amount: subtotal + (subtotal >= 999 ? 0 : 99),
+                      amount: payableTotal,
                       orderId: 'ANK-PAY'
                     })}
                     className="button"
@@ -1518,7 +1599,7 @@ function App() {
                       borderRadius: 6
                     }}
                   >
-                    PAY ₹{subtotal + (subtotal >= 999 ? 0 : 99)} IN UPI APP <ArrowUpRight size={14}/>
+                    PAY ₹{payableTotal} IN UPI APP <ArrowUpRight size={14}/>
                   </a>
                 </div>
               )}
@@ -1531,18 +1612,26 @@ function App() {
                 <span>Shipping fee</span>
                 <strong>{subtotal >= 999 ? 'FREE' : money(99)}</strong>
               </div>
+              {discountAmount > 0 && (
+                <div className="checkout-total">
+                  <span>Discount ({appliedCoupon?.code})</span>
+                  <strong style={{ color: '#1a7f37' }}>−{money(discountAmount)}</strong>
+                </div>
+              )}
               <div className="checkout-total final">
                 <span>Grand total (incl. GST)</span>
-                <strong>{money(subtotal + (subtotal >= 999 ? 0 : 99))}</strong>
+                <strong>{money(payableTotal)}</strong>
               </div>
 
               {checkoutError && <p className="checkout-error" role="alert">{checkoutError}</p>}
               <button className="button dark-button checkout-button" type="submit" disabled={checkoutBusy}>
-                {checkoutBusy ? 'PROCESSING ORDER…' : paymentMethod === 'upi' ? `CONFIRM UPI PAYMENT (${money(subtotal + (subtotal >= 999 ? 0 : 99))})` : 'PLACE ORDER — PAYMENT VERIFICATION PENDING'} <ArrowUpRight size={16}/>
+                {checkoutBusy ? 'PROCESSING ORDER…' : paymentMethod === 'upi' ? `CONFIRM UPI PAYMENT (${money(payableTotal)})` : paymentMethod === 'stripe' ? `PAY ${money(payableTotal)} VIA STRIPE` : 'PLACE ORDER — PAYMENT VERIFICATION PENDING'} <ArrowUpRight size={16}/>
               </button>
               <small>
                 {paymentMethod === 'upi'
                   ? 'Scan the dynamic QR code using Google Pay, PhonePe, Paytm, or BHIM, then click Confirm.'
+                  : paymentMethod === 'stripe'
+                  ? 'Secure card payment via Stripe Checkout — supports international cards.'
                   : 'Your order is dispatched only after payment verification.'}
               </small>
             </form>

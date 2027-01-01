@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { pool } from '../lib/db.js';
 import { requireAdmin, safeOrder } from '../middleware/security.js';
+import { sendDispatchNotification } from '../lib/email.js';
 
 const router = Router();
 router.use(requireAdmin);
@@ -85,6 +86,9 @@ router.patch('/:id/status', async (req, res, next) => {
     );
     await client.query('COMMIT');
     const updated = updatedRows[0];
+    if (parsed.data.status === 'shipped') {
+      sendDispatchNotification(updated).catch(e => console.error('[email] dispatch notification failed:', e.message));
+    }
     res.json({ order: safeOrder(updated, await getItems(updated.id)) });
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});

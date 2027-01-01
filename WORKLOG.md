@@ -172,3 +172,12 @@ All 26 tests pass, including:
 - Verified: `npm test` exit 0 — frontend suite pass + backend 10/10; `vite build` exit 0 (5.05s).
 - Decision (Sachin sir): scope = push + verify, ship it. List A catalog alignment (7188fa7) pushed to origin/main.
 - Still open (owner items): Vercel env vars / Razorpay live keys, Medusa host spend decision, anukool-next scaffold parked.
+
+## 2026-01-01 (2) — Devin: full-stack commerce engine (option 1, no Shopify)
+- Agent: Devin (swe-2-flash-medium)
+- Decision (Sachin sir): own the full stack — Vite SPA + Express + Postgres; no Shopify dependency.
+- Added: coupons engine (`server/src/lib/coupons.js`), admin coupon CRUD (`/api/admin/coupons`), checkout coupon application w/ atomic usage + release-on-fail, `POST /api/checkout/validate-coupon`, Stripe Checkout Sessions + webhook + `GET /verify-stripe` (env-gated, zero SDK deps), Resend email hooks (order confirmation on paid, dispatch on shipped — env-gated, log-skip in dev), guest order lookup `POST /api/orders/lookup` (email+phone, strict rate limit) + Track Order UI on Contact page, checkout coupon field + International Card (Stripe) tab + Stripe return handling in App.jsx.
+- Schema: coupons, coupon_redemptions, stripe_webhook_events tables; orders +discount_paise/coupon_code/stripe_session_id/stripe_payment_intent/email_sent_at.
+- Verified E2E on scratch Postgres (anukool_test): coupon validate/apply/release, bad-coupon 400, stock restore, admin coupon CRUD, Razorpay verify-payment → paid + email hook fired, admin ship → dispatch email fired, Stripe webhook HMAC verify + session.completed → captured.
+- `npm test` exit 0 (38 frontend + 10 backend incl. new coupon unit tests); `vite build` exit 0.
+- Env needed in production: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY, EMAIL_FROM (all optional — features disable gracefully).
