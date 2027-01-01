@@ -118,8 +118,8 @@ async function notifyOrderPaid(orderId) {
     if (!order || order.email_sent_at) return;
     const { rows: items } = await pool.query('SELECT product_name,quantity,line_total_paise FROM order_items WHERE order_id=$1', [orderId]);
     const mapped = items.map(i => ({ name: i.product_name, quantity: i.quantity, lineTotal: i.line_total_paise }));
-    await sendOrderConfirmation(order, mapped);
-    await pool.query('UPDATE orders SET email_sent_at=NOW() WHERE id=$1', [orderId]);
+    const result = await sendOrderConfirmation(order, mapped);
+    if (result?.sent) await pool.query('UPDATE orders SET email_sent_at=NOW() WHERE id=$1', [orderId]);
   } catch (e) {
     console.error('[email] order confirmation failed:', e.message);
   }

@@ -21,7 +21,8 @@ function safeCoupon(row) {
     id: row.id,
     code: row.code,
     discountType: row.discount_type,
-    discountValue: row.discount_value,
+    // percent: 1-100; fixed: rupees (DB stores paise)
+    discountValue: row.discount_type === 'percent' ? row.discount_value : row.discount_value / 100,
     minSubtotal: row.min_subtotal_paise / 100,
     maxUses: row.max_uses,
     usedCount: row.used_count,
